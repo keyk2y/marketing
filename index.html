@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마케팅 보고</title>
-<meta name="description" content="주차별 업체 플레이스 순위 캡처를 모아 보고, 저장하거나 공유하는 앱">
+<meta name="description" content="주차별 업체 플레이스 순위 캡처를 모아 보고, 사진첩에 저장하거나 공유하는 앱">
 <meta name="theme-color" content="#06222e">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -13,123 +13,202 @@
 <meta name="apple-mobile-web-app-title" content="마케팅 보고">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3140);--line:light-dark(#b9dce8,#1d4a5c);--soft:light-dark(#4a6873,#9fc3d0);--hot:#ff2e7e}
+/*
+VOICE: 조용하고 실무적인 주간 보고. 이미지가 주인공, 버튼은 하나가 분명하게.
+SCENE: 목요일 오후, 폰 한 손으로 이번 주 캡처를 사진첩에 받아 고객 카톡으로 보냄.
+COLOUR and TYPE: 얼음빛 #dff1f7, 잉크 #06222e, 핫핑크 #ff2e7e는 저장 버튼에만. Pretendard.
+LAYOUT: 상단 앱바와 주차 칩, 주차 제목, 업체 카드 목록, 하단에 고정된 저장 바.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3140);--line:light-dark(#c3e1eb,#1d4a5c);--soft:light-dark(#43626d,#9fc3d0);--chip:light-dark(#eef8fb,#0f3a4b);--hot:#ff2e7e;--hot-ink:#e0185f;--shadow:light-dark(0 6px 20px -8px rgba(6,34,46,.22),0 6px 20px -8px rgba(0,0,0,.6));--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
-.band{padding:max(20px,env(safe-area-inset-top,0px)) max(5vw,16px) 32px}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 6px;font-weight:800}
-.sub{color:var(--soft);margin:0}
-.weeks{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scroll-snap-type:x mandatory}
-.weeks button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Pretendard,sans-serif;cursor:pointer}
-.weeks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[hidden]{display:none!important}
+html{scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--hot);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
 button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 14px}
-.bar h2{font-size:22px;margin:0;font-weight:800}
-.bar small{color:var(--soft);font-size:14px;display:block;font-weight:400}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--hot);color:#fff;font:700 15px Pretendard,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn[disabled]{opacity:.5;cursor:default}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.card header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
-.card h3{margin:0;font-size:17px;font-weight:700}
-.card .n{color:var(--hot);font-weight:800;margin-right:6px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);padding:max(10px,env(safe-area-inset-top,0px)) 0 0;border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--line)}
+.inner{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+.brand{display:flex;align-items:center;gap:10px;height:44px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.weeks{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none;scroll-snap-type:x proximity}
+.weeks::-webkit-scrollbar{display:none}
+.weeks button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
+.weeks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.head{margin:0 0 18px}
+.head h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.head p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.card header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:800}
+.card h2{flex:1;margin:0;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mini{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.mini:hover{background:var(--chip)}
+.mini.ok{border-color:var(--hot);color:var(--hot-ink)}
 .shot{display:block;width:100%;padding:0;border:0;border-top:1px solid var(--line);background:#fff;cursor:zoom-in}
 .shot img{display:block;width:100%;height:auto}
-.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--soft)}
-.note{color:var(--soft);font-size:13px;margin-top:22px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:80}
-.toast.on{opacity:1}
-.view{position:fixed;inset:0;background:rgba(6,34,46,.94);display:none;overflow:auto;z-index:50;padding:56px 12px 24px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:48px 20px;text-align:center;color:var(--soft)}
+.skel{aspect-ratio:2/1;border-radius:18px;background:linear-gradient(100deg,var(--card) 40%,var(--chip) 50%,var(--card) 60%) 0 0/300% 100%;animation:sk 1.4s linear infinite;border:1px solid var(--line)}
+@keyframes sk{to{background-position:-150% 0}}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent))}
+.dock .row{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.cta{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;border:0;background:var(--hot);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -10px rgba(255,46,126,.65);transition:transform .25s var(--ease),background .2s}
+.cta:hover{background:var(--hot-ink)}
+.cta:active{transform:scale(.98)}
+.cta[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.sq{flex:none;width:54px;min-height:54px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.sq .ico{width:22px;height:22px}
+.hint{max-width:560px;margin:0 auto 8px;text-align:center;font-size:13px;color:var(--soft)}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);width:max-content;max-width:min(92vw,480px);text-align:center;z-index:70;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.view{position:fixed;inset:0;background:rgba(3,20,28,.96);display:none;overflow:auto;z-index:60;padding:calc(64px + env(safe-area-inset-top,0px)) 0 24px;overscroll-behavior:contain}
 .view.on{display:block}
-.view img{display:block;width:min(1600px,200%);margin:0 auto;background:#fff}
-.view .x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#06222e;font:700 22px sans-serif;cursor:pointer}
-.backdrop{position:fixed;inset:0;background:rgba(6,34,46,.5);display:flex;align-items:flex-end;justify-content:center;z-index:65}
-.sheet{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
-.sheet h2{margin:0 0 10px;font-size:20px}
-.sheet p{margin:0 0 16px;line-height:1.6}
-.sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
-.sheet-actions .btn{flex:1 1 120px}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-.card .acts{flex:none}
-.card .btn{min-height:40px;padding:0 14px}
-@media(max-width:600px){.bar .acts{width:100%}.bar .acts .btn{flex:1}}
+.view img{display:block;width:max(100%,900px);max-width:none;margin:0 auto;background:#fff}
+.view .x{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#06222e;display:grid;place-items:center;cursor:pointer}
+.view .vt{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:16px;right:70px;height:44px;display:flex;align-items:center;color:#fff;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.backdrop{position:fixed;inset:0;background:rgba(6,34,46,.5);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.sheet{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px -12px rgba(6,34,46,.35)}
+.sheet h2{margin:0 0 8px;font-size:20px;font-weight:800}
+.sheet p{margin:0 0 18px;line-height:1.6;color:var(--soft)}
+.sheet-actions{display:flex;gap:8px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:0;background:var(--hot);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<section class="band">
-  <div class="wrap">
-    <h1>마케팅 보고</h1>
-    <p class="sub">매주 목요일 업체별 플레이스 순위 캡처가 여기에 올라와요.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<header class="top" id="top">
+  <div class="inner">
+    <div class="brand"><img src="icon-192.png" alt=""><b>마케팅 보고</b></div>
     <nav class="weeks" id="weeks" aria-label="주차 선택"></nav>
-    <div id="main"><div class="empty">불러오는 중…</div></div>
-    <p class="note">이미지를 누르면 크게 볼 수 있어요. 폰에서는 <b>공유</b>를 누르면 카카오톡으로 바로 보낼 수 있어요.</p>
   </div>
-</section>
-<div class="view" id="view" role="dialog" aria-label="크게 보기"><button class="x" id="vx" type="button" aria-label="닫기">×</button><div id="vbox"></div></div>
-<div class="toast" id="toast" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</header>
+<main class="inner" id="main"><div class="skel"></div></main>
+<div class="dock" id="dock" hidden>
+  <p class="hint" id="hint"></p>
+  <div class="row">
+    <button class="cta" type="button" id="saveAll"><svg class="ico"><use href="#i-dl"/></svg><span>사진첩에 모두 저장</span></button>
+    <button class="sq" type="button" id="shareAll" aria-label="카카오톡 등으로 공유" hidden><svg class="ico"><use href="#i-share"/></svg></button>
+  </div>
+</div>
+<div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vt"><div class="vt" id="vt"></div><button class="x" id="vx" type="button" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button><div id="vbox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let weeks = [], cur = null;
-const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); };
+const UA = navigator.userAgent;
+const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MOBILE = IOS || /android/i.test(UA);
+let weeks = [], cur = null, cache = new Map();
+const toast = (t, ms = 2800) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
 const src = (w, it) => `reports/${encodeURIComponent(w.id)}/${encodeURIComponent(it.file)}`;
 const fname = (w, it, i) => `${w.title}_${i + 1}_${it.name}.png`.replace(/[\\/:*?"<>|]/g, '_');
-const canShareFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const canShare = files => { try { return !!(navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; } };
+const shareProbe = () => canShare([new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })]);
+const SHARE = MOBILE && shareProbe();
+const prettyDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[2]}월 ${+m[3]}일` : ''; };
+
+/* 이미지 파일을 미리 받아 둬요: 아이폰 공유 창은 누른 직후에 열어야 해서 */
+function fileOf(w, it, i){
+  const k = src(w, it);
+  if (!cache.has(k)) cache.set(k, fetch(k).then(r => { if (!r.ok) throw new Error('이미지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return r.blob(); })
+    .then(b => new File([b], fname(w, it, i), { type: 'image/png' })).catch(e => { cache.delete(k); throw e; }));
+  return cache.get(k);
+}
+const filesOf = w => Promise.all(w.items.map((it, i) => fileOf(w, it, i)));
+
+function download(file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+/* 사진첩 저장: 아이폰은 공유 창의 '이미지 저장', 안드로이드·PC는 파일로 내려받기(갤러리 Download 앨범) */
+async function saveToPhotos(files){
+  if (IOS && canShare(files)) {
+    toast(`공유 창에서 '이미지 ${files.length}개 저장'을 눌러 주세요`, 4000);
+    try { await navigator.share({ files }); return true; }
+    catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') { toast('한 번 더 눌러 주세요'); return false; } throw e; }
+  }
+  for (const [n, f] of files.entries()) { if (files.length > 1) toast(`저장 중 ${n + 1}/${files.length}`); download(f); await sleep(450); }
+  toast(MOBILE ? `${files.length}장 저장했어요. 갤러리의 Download 앨범에서 볼 수 있어요` : `${files.length}장 내려받았어요`, 4000);
+  return true;
+}
+async function shareFiles(files, title){
+  try { await navigator.share({ files, title }); }
+  catch (e) { if (e && e.name === 'AbortError') return; toast(e && e.name === 'NotAllowedError' ? '한 번 더 눌러 주세요' : '공유하지 못했어요'); }
+}
+function flash(btn){ btn.classList.add('ok'); const s = btn.querySelector('span'), old = s.textContent; btn.querySelector('use').setAttribute('href', '#i-check'); s.textContent = '저장됨';
+  setTimeout(() => { btn.classList.remove('ok'); btn.querySelector('use').setAttribute('href', '#i-dl'); s.textContent = old; }, 2400); }
 
 function render(){
-  $('#weeks').innerHTML = weeks.map(w => `<button type="button" data-id="${esc(w.id)}" aria-pressed="${w.id === cur}">${esc(w.title)}</button>`).join('');
+  $("#weeks").hidden = weeks.length < 2;
+  $('#weeks').innerHTML = weeks.map(w => `<button type="button" data-id="${esc(w.id)}" aria-pressed="${w.id === cur}">${esc(w.title.replace(/^\d{4}년\s*/, ''))}</button>`).join('');
   const w = weeks.find(x => x.id === cur);
-  if (!w) { $('#main').innerHTML = '<div class="empty">아직 올라온 보고가 없어요.</div>'; return; }
-  const items = Array.isArray(w.items) ? w.items : [], share = canShareFiles();
+  if (!w) { $('#main').innerHTML = '<div class="empty">아직 올라온 보고가 없어요. 목요일 캡처가 끝나면 여기에 생겨요.</div>'; $('#dock').hidden = true; return; }
+  const items = Array.isArray(w.items) ? w.items : [];
+  const year = (/^(\d{4})/.exec(w.title) || [])[1];
   $('#main').innerHTML = `
-    <div class="bar"><h2>${esc(w.title)}<small>${esc(w.date || '')} 캡처 · ${items.length}개 업체</small></h2>
-      <div class="acts">${share ? '<button class="btn" type="button" id="shareAll">모두 공유</button>' : ''}<button class="btn ${share ? 'ghost' : ''}" type="button" id="zip">모두 저장 (ZIP)</button></div></div>
-    <div class="grid">${items.map((it, i) => `
-      <article class="card"><header><h3><span class="n">${i + 1}</span>${esc(it.name)}</h3>
-        <div class="acts">${share ? `<button class="btn ghost" type="button" data-share="${i}">공유</button>` : ''}<a class="btn ghost" href="${src(w, it)}" download="${esc(fname(w, it, i))}">저장</a></div></header>
-        <button class="shot" type="button" data-view="${i}" aria-label="${esc(it.name)} 크게 보기"><img loading="lazy" src="${src(w, it)}" alt="${esc(it.name)} 순위 캡처"></button>
+    <div class="head"><h1>${esc(w.title.replace(/^\d{4}년\s*/, ''))}</h1><p>${esc([year && year + '년', prettyDate(w.date) && prettyDate(w.date) + ' 캡처', `업체 ${items.length}곳`].filter(Boolean).join(' · '))}</p></div>
+    <div class="list">${items.map((it, i) => `
+      <article class="card"><header><span class="num" aria-hidden="true">${i + 1}</span><h2>${esc(it.name)}</h2>
+        <button class="mini" type="button" data-save="${i}" aria-label="${esc(it.name)} 사진첩에 저장"><svg class="ico"><use href="#i-dl"/></svg><span>저장</span></button></header>
+        <button class="shot" type="button" data-view="${i}" aria-label="${esc(it.name)} 크게 보기"><img loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" src="${src(w, it)}" alt="${esc(it.name)} 순위 캡처"></button>
       </article>`).join('')}</div>`;
-}
-async function fileOf(w, it, i){ const r = await fetch(src(w, it)); if (!r.ok) throw new Error('이미지를 못 불러왔어요'); return new File([await r.blob()], fname(w, it, i), { type: 'image/png' }); }
-async function share(files, title){
-  try { await navigator.share({ files, title }); }
-  catch (e) { if (e && e.name === 'AbortError') return; toast('공유하지 못했어요'); }
+  $('#dock').hidden = !items.length;
+  $('#saveAll span').textContent = `사진첩에 ${items.length}장 모두 저장`;
+  $('#shareAll').hidden = !SHARE;
+  $('#hint').textContent = IOS ? "공유 창이 열리면 '이미지 저장'을 누르세요" : '';
+  $('#hint').hidden = !IOS;
+  filesOf(w).catch(() => {});
 }
 
-$('#weeks').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; cur = b.dataset.id; location.hash = cur; render(); });
+$('#weeks').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; cur = b.dataset.id; history.replaceState(null, '', '#' + cur); render(); scrollTo({ top: 0 }); });
 $('#main').addEventListener('click', async e => {
   const w = weeks.find(x => x.id === cur); if (!w) return;
   const v = e.target.closest('[data-view]');
-  if (v) { const it = w.items[+v.dataset.view]; const im = new Image(); im.src = src(w, it); im.alt = it.name; $('#vbox').replaceChildren(im); $('#view').classList.add('on'); return; }
-  const s = e.target.closest('[data-share]');
-  if (s) { const i = +s.dataset.share; try { await share([await fileOf(w, w.items[i], i)], w.items[i].name); } catch (err) { toast(err.message); } return; }
-  if (e.target.closest('#shareAll')) { try { await share(await Promise.all(w.items.map((it, i) => fileOf(w, it, i))), w.title); } catch (err) { toast(err.message); } return; }
-  if (e.target.closest('#zip')) {
-    if (!window.JSZip) { toast('ZIP 기능을 불러오지 못했어요'); return; }
-    toast('묶는 중…');
-    try {
-      const z = new JSZip();
-      for (const [i, it] of w.items.entries()) z.file(fname(w, it, i), await (await fileOf(w, it, i)).arrayBuffer());
-      const a = document.createElement('a'); a.href = URL.createObjectURL(await z.generateAsync({ type: 'blob' }));
-      a.download = `${w.title}_순위보고.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    } catch (err) { toast(err.message || '묶지 못했어요'); }
-  }
+  if (v) { const it = w.items[+v.dataset.view]; const im = new Image(); im.src = src(w, it); im.alt = `${it.name} 순위 캡처`; $('#vt').textContent = it.name; $('#vbox').replaceChildren(im); $('#view').classList.add('on'); document.body.style.overflow = 'hidden'; $('#vx').focus(); return; }
+  const s = e.target.closest('[data-save]');
+  if (s) { const i = +s.dataset.save; try { if (await saveToPhotos([await fileOf(w, w.items[i], i)])) flash(s); } catch (err) { toast(err.message || '저장하지 못했어요'); } }
 });
-const closeView = () => $('#view').classList.remove('on');
+$('#saveAll').addEventListener('click', async () => {
+  const w = weeks.find(x => x.id === cur); if (!w) return;
+  const b = $('#saveAll'); b.disabled = true;
+  try { await saveToPhotos(await filesOf(w)); } catch (err) { toast(err.message || '저장하지 못했어요'); }
+  b.disabled = false;
+});
+$('#shareAll').addEventListener('click', async () => {
+  const w = weeks.find(x => x.id === cur); if (!w) return;
+  try { await shareFiles(await filesOf(w), w.title); } catch (err) { toast(err.message); }
+});
+const closeView = () => { $('#view').classList.remove('on'); document.body.style.overflow = ''; };
 $('#vx').addEventListener('click', closeView);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeView(); });
+addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 4), { passive: true });
 
 fetch('reports.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(list => {
-  weeks = (Array.isArray(list) ? list : []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  weeks = (Array.isArray(list) ? list : []).filter(w => w && w.id).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const want = decodeURIComponent((location.hash || '').slice(1));
   cur = (weeks.find(w => w.id === want) || weeks[0] || {}).id || null;
   render();
-}).catch(() => { $('#main').innerHTML = '<div class="empty">보고 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; });
+}).catch(() => { $('#main').innerHTML = '<div class="empty">보고 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>'; });
 }
 
 /* 서비스 워커: 홈 화면 앱으로 설치할 수 있게 해요 */
