@@ -45,11 +45,9 @@ main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .head h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .head p{margin:6px 0 0;color:var(--soft);font-size:15px}
 .stamp{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:6px 12px 6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
-.stamp i{width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}
-.stamp.new i{background:var(--hot);box-shadow:0 0 0 0 rgba(255,46,126,.5);animation:ping 2.4s var(--ease) infinite}
+.stamp i{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
 .stamp em{font-style:normal;color:var(--soft);font-weight:500}
-.stamp.new b{color:var(--hot-ink)}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,46,126,.45)}70%,100%{box-shadow:0 0 0 7px rgba(255,46,126,0)}}
+.stamp b{font-weight:700;margin-right:2px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .card header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
@@ -66,7 +64,7 @@ main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
 .tray{pointer-events:auto;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:22px;background:light-dark(#06222e,#e6f4f9);color:light-dark(#e6f4f9,#06222e);box-shadow:0 14px 34px -14px rgba(6,34,46,.55),0 2px 6px -2px rgba(6,34,46,.25)}
-.stack{display:flex;flex:none;padding-left:8px}
+.stack{display:flex;flex:1;padding-left:4px}
 .stack span{width:40px;height:40px;border-radius:50%;border:2px solid light-dark(#06222e,#e6f4f9);background:#fff no-repeat -9px -7px/480px auto;margin-left:-14px}
 .stack span:first-child{margin-left:0}
 .tray .txt{flex:1;line-height:1.25}
@@ -122,7 +120,6 @@ main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 <div class="dock" id="dock" hidden>
   <div class="tray">
     <div class="stack" id="stack" aria-hidden="true"></div>
-    <div class="txt"><b id="trayT">사진 4장</b><small id="trayS">한 번에 사진첩에 저장해요</small></div>
     <button class="tbtn ghost" type="button" id="shareAll" aria-label="카카오톡 등으로 공유" hidden><svg class="ico"><use href="#i-share"/></svg></button>
     <button class="tbtn go" type="button" id="saveAll"><svg class="ico"><use href="#i-dl"/></svg><span>모두 저장</span></button>
   </div>
@@ -151,8 +148,7 @@ function stamp(w){
   const diff = (Date.now() - t) / 60000, h = t.getHours();
   const rel = diff < 1 ? '방금' : diff < 60 ? `${Math.floor(diff)}분 전` : diff < 1440 ? `${Math.floor(diff / 60)}시간 전` : diff < 10080 ? `${Math.floor(diff / 1440)}일 전` : '';
   const abs = `${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(t.getMinutes()).padStart(2, '0')}`;
-  const fresh = diff < 2880;
-  return `<p class="stamp${fresh ? ' new' : ''}"><i></i><span>${fresh ? '<b>새로 올라옴</b> · ' : '업로드 '}<time datetime="${t.toISOString()}">${abs}</time>${rel ? ` <em>· ${rel}</em>` : ''}</span></p>`;
+  return `<p class="stamp"><i></i><span><b>최근 업로드</b> <time datetime="${t.toISOString()}">${abs}</time>${rel ? ` <em>· ${rel}</em>` : ''}</span></p>`;
 }
 const prettyDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[2]}월 ${+m[3]}일` : ''; };
 
@@ -222,9 +218,7 @@ function render(){
         <button class="shot" type="button" data-view="${i}" aria-label="${esc(it.name)} 크게 보기"><img loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" src="${src(w, it)}" alt="${esc(it.name)} 순위 캡처"></button>
       </article>`).join('')}</div>`;
   $('#dock').hidden = !items.length;
-  $('#stack').innerHTML = items.slice(0, 3).map(it => `<span style="background-image:url('${src(w, it)}')"></span>`).join('');
-  $('#trayT').textContent = `사진 ${items.length}장`;
-  $('#trayS').textContent = IOS ? "공유 창 → 이미지 저장" : '사진첩에 저장';
+  $('#stack').innerHTML = items.slice(0, 5).map(it => `<span style="background-image:url('${src(w, it)}')"></span>`).join('');
   $('#shareAll').hidden = !SHARE;
   filesOf(w).catch(() => {});
 }
