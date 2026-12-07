@@ -121,7 +121,7 @@ main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
   <div class="tray">
     <div class="stack" id="stack" aria-hidden="true"></div>
     <button class="tbtn ghost" type="button" id="shareAll" aria-label="카카오톡 등으로 공유" hidden><svg class="ico"><use href="#i-share"/></svg></button>
-    <button class="tbtn go" type="button" id="saveAll"><svg class="ico"><use href="#i-dl"/></svg><span>모두 저장</span></button>
+    <button class="tbtn go" type="button" id="saveAll"><svg class="ico"><use href="#i-dl"/></svg><span>저장</span></button>
   </div>
 </div>
 <div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vt"><div class="vt" id="vt"></div><button class="x" id="vx" type="button" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button><div id="vbox"></div></div>
@@ -173,26 +173,28 @@ async function saveToPhotos(files, srcs = []){
     catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') { toast('한 번 더 눌러 주세요'); return false; } throw e; }
   }
   for (const [n, f] of files.entries()) { if (files.length > 1) toast(`저장 중 ${n + 1}/${files.length}`); download(f); await sleep(600); }
-  if (ANDROID && files.length > 1) { saveSheet(files, srcs); return true; }
-  toast(MOBILE ? `${files.length}장 저장했어요. 갤러리의 Download 앨범에서 볼 수 있어요` : `${files.length}장 내려받았어요`, 4000);
+  toast(MOBILE ? '갤러리의 Download 앨범에 저장했어요' : `${files.length}장 내려받았어요`, 3000);
   return true;
 }
-/* 갤럭시 브라우저는 한 번에 첫 장만 받는 경우가 많아서, 빠진 사진을 한 장씩 누를 수 있는 목록을 띄워요 */
-function saveSheet(files, srcs){
+/* 저장 버튼: 업체를 골라 한 장씩 저장하는 창 (갤럭시는 한 번에 여러 장을 막아서 한 장씩이 확실해요) */
+function saveSheet(w){
   document.getElementById('saveSheet')?.remove();
+  const items = w.items, multi = !ANDROID && items.length > 1;
   const d = document.createElement('div'); d.className = 'backdrop'; d.id = 'saveSheet';
   d.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssT">
-    <h2 id="ssT">${files.length}장 모두 저장됐나요?</h2>
-    <p>휴대폰 브라우저가 첫 장만 받을 때가 있어요. 갤러리에 없는 사진은 여기서 눌러 저장해 주세요.</p>
-    <ul class="rows">${files.map((f, i) => `<li><span class="th" style="background-image:url('${srcs[i] || ''}')"></span><b>${esc(f.name.split('_').slice(2).join('_').replace(/[.]png$/i, ''))}</b>
-      <button class="mini${i === 0 ? ' ok' : ''}" type="button" data-i="${i}"><svg class="ico"><use href="#i-${i === 0 ? 'check' : 'dl'}"/></svg><span>${i === 0 ? '저장됨' : '저장'}</span></button></li>`).join('')}</ul>
-    <div class="sheet-actions"><button class="btn ink" type="button" id="ssDone">다 저장됐어요</button></div></section>`;
+    <h2 id="ssT">어떤 업체를 저장할까요?</h2>
+    <p>${IOS ? "누르면 공유 창이 열려요. '이미지 저장'을 누르면 사진첩에 들어가요." : '누른 업체의 사진이 갤러리에 저장돼요.'}</p>
+    <ul class="rows">${items.map((it, i) => `<li><span class="th" style="background-image:url('${src(w, it)}')"></span><b>${esc(it.name)}</b>
+      <button class="mini" type="button" data-i="${i}" aria-label="${esc(it.name)} 저장"><svg class="ico"><use href="#i-dl"/></svg><span>저장</span></button></li>`).join('')}</ul>
+    <div class="sheet-actions">${multi ? `<button class="btn ghost" type="button" id="ssAll">${items.length}곳 전체 저장</button>` : ''}<button class="btn ink" type="button" id="ssDone">닫기</button></div></section>`;
   document.body.appendChild(d);
-  const close = () => d.remove();
-  d.addEventListener('click', e => {
-    if (e.target === d || e.target.closest('#ssDone')) return close();
+  const mark = b => { b.classList.add('ok'); b.querySelector('use').setAttribute('href', '#i-check'); b.querySelector('span').textContent = '저장됨'; };
+  d.addEventListener('click', async e => {
+    if (e.target === d || e.target.closest('#ssDone')) return d.remove();
+    if (e.target.closest('#ssAll')) { try { if (await saveToPhotos(await filesOf(w))) d.querySelectorAll('button[data-i]').forEach(mark); } catch (err) { toast(err.message || '저장하지 못했어요'); } return; }
     const b = e.target.closest('button[data-i]'); if (!b) return;
-    download(files[+b.dataset.i]); b.classList.add('ok'); b.querySelector('use').setAttribute('href', '#i-check'); b.querySelector('span').textContent = '저장됨';
+    const i = +b.dataset.i;
+    try { if (await saveToPhotos([await fileOf(w, items[i], i)])) mark(b); } catch (err) { toast(err.message || '저장하지 못했어요'); }
   });
   d.querySelector('#ssDone').focus();
 }
@@ -231,12 +233,7 @@ $('#main').addEventListener('click', async e => {
   const s = e.target.closest('[data-save]');
   if (s) { const i = +s.dataset.save; try { if (await saveToPhotos([await fileOf(w, w.items[i], i)])) flash(s); } catch (err) { toast(err.message || '저장하지 못했어요'); } }
 });
-$('#saveAll').addEventListener('click', async () => {
-  const w = weeks.find(x => x.id === cur); if (!w) return;
-  const b = $('#saveAll'); b.disabled = true;
-  try { await saveToPhotos(await filesOf(w), w.items.map(it => src(w, it))); } catch (err) { toast(err.message || '저장하지 못했어요'); }
-  b.disabled = false;
-});
+$('#saveAll').addEventListener('click', () => { const w = weeks.find(x => x.id === cur); if (w) saveSheet(w); });
 $('#shareAll').addEventListener('click', async () => {
   const w = weeks.find(x => x.id === cur); if (!w) return;
   try { await shareFiles(await filesOf(w), w.title); } catch (err) { toast(err.message); }
