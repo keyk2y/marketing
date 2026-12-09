@@ -292,6 +292,15 @@ $('#stores').addEventListener('click', e => {
     persist(); toast('원고·일정을 다른 업체에도 똑같이 넣었어요');
   }
 });
+/* 기능이 없는 여백을 누르면 펼쳐진 업체를 접어요: 카드 안 여백이면 그 업체, 카드 밖 여백이면 펼쳐진 업체 모두 */
+document.addEventListener('click', e => {
+  if (e.target.closest('button,a,input,select,textarea,label,.seg,.recs,.tags,.tagbar,.dock,.toast,.backdrop') || $('.backdrop')) return;
+  if (String(getSelection?.() || '').trim()) return;
+  const inCard = e.target.closest('.store'), list = inCard ? [inCard] : cards();
+  let n = 0;
+  list.forEach(c => { if (store($('select', c).value) && !c.classList.contains('folded')) { c.classList.add('folded'); paint(c); n++; } });
+  if (n) persist();
+});
 $('#addRow').addEventListener('click', () => {
   const cs = cards(), last = cs[cs.length - 1], prev = last ? Object.fromEntries([...'CDEFI'].map(k => [k, val(last, k)])) : {};
   cs.forEach(x => { if (store($('select', x).value)) x.classList.add('folded'); });
