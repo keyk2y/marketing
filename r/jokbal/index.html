@@ -46,67 +46,53 @@ main{padding:20px 0 calc(40px + env(safe-area-inset-bottom,0px))}
 .store img{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--card)}
 .store h1{margin:0;font-size:clamp(24px,6.4vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .store a{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:14px;font-weight:600;color:var(--soft);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-.asof{margin:10px 0 0;color:var(--soft);font-size:14px}
+.asof{margin:12px 0 0;color:var(--soft);font-size:15px}
 .asof b{color:var(--ink);font-weight:700}
 
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-top:22px;overflow:hidden}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-top:30px;overflow:hidden}
 .panel>h2{margin:0;padding:18px 18px 4px;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .panel>.sub{margin:0;padding:0 18px 12px;font-size:14px;color:var(--soft)}
 
-/* 순위 사다리 */
-.ladder{list-style:none;margin:0;padding:4px 0 8px}
-.ladder li{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:start;padding:10px 18px}
-.ladder li+li{border-top:1px dashed var(--line)}
-.tier{display:flex;flex-direction:column;line-height:1.2;padding-top:7px}
-.tier b{font-size:15px;font-weight:800;white-space:nowrap}
-.tier span{font-size:12px;color:var(--soft);margin-top:2px}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:14px;font-weight:600;cursor:pointer;text-align:left}
-.pill em{font-style:normal;font-weight:800;font-size:13px;min-width:34px;height:26px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
-.t0 .pill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.t0 .pill em{background:var(--hot);border-color:var(--hot);color:#fff}
-.t1 .pill em{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.t5 .pill{background:transparent;color:var(--soft);border-style:dashed}
-.t5 .pill em{background:transparent;border-color:transparent;color:var(--soft);min-width:0;padding:0}
-.t0 .tier b{color:var(--hot-ink)}
-
 /* 키워드 목록 */
-.kws{list-style:none;margin:0;padding:0}
-.kw{border-top:1px solid var(--line);scroll-margin-top:150px}
-.kw>button{display:block;width:100%;padding:16px 18px 12px;border:0;background:transparent;text-align:left;cursor:pointer}
-.kw>button:hover{background:color-mix(in srgb,var(--chip) 60%,transparent)}
-.kw.flash>button{animation:flash 1.4s var(--ease)}
-@keyframes flash{from{background:color-mix(in srgb,var(--hot) 18%,transparent)}to{background:transparent}}
-.krow{display:flex;align-items:flex-start;gap:12px}
+.sech{margin:30px 2px 14px}
+.sech h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sech p{margin:6px 0 0;font-size:15px;color:var(--soft);line-height:1.5}
+.sech p b{color:var(--ink);font-weight:700}
+.kws{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.kw{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:140px}
+.kw>button{display:block;width:100%;padding:18px 18px 0;border:0;background:transparent;text-align:left;cursor:pointer}
+.krow{display:flex;align-items:center;gap:14px}
 .kname{flex:1}
-.kname b{display:block;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-.kname span{display:block;margin-top:3px;font-size:13px;color:var(--soft)}
-.rank{flex:none;text-align:right;line-height:1}
-.rank strong{font-size:30px;font-weight:800;letter-spacing:-.03em}
-.rank strong small{font-size:16px;font-weight:700;margin-left:1px}
-.rank strong.out{font-size:18px;color:var(--soft)}
-.delta{display:inline-flex;align-items:center;gap:2px;margin-top:6px;height:24px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:800;background:var(--chip);color:var(--soft)}
+.kname b{display:block;font-size:19px;font-weight:800;line-height:1.3;letter-spacing:-.015em;overflow-wrap:anywhere}
+.kname span{display:block;margin-top:4px;font-size:14px;color:var(--soft)}
+.rankcol{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rank{line-height:1;white-space:nowrap}
+.rank strong{font-size:42px;font-weight:800;letter-spacing:-.04em}
+.rank strong small{font-size:18px;font-weight:700;margin-left:2px;letter-spacing:0}
+.rank strong.out{font-size:20px;letter-spacing:-.01em;color:var(--soft)}
+.delta{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:800;background:var(--chip);color:var(--soft);white-space:nowrap}
 .delta.up{background:var(--up-bg);color:var(--up)}
 .delta.dn{background:var(--dn-bg);color:var(--dn)}
-.delta svg{width:10px;height:10px;fill:currentColor}
-.rankcol{display:flex;flex-direction:column;align-items:flex-end}
-.trend{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.delta svg{width:11px;height:11px;fill:currentColor}
+.trend{display:block;width:100%;height:auto;margin-top:14px;overflow:visible}
 .trend .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
-.trend .ln{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.trend .ar{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
+.trend .ln{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.trend .ar{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
 .trend .dt{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
 .trend .dt.out{stroke:var(--soft);stroke-dasharray:2 2}
 .trend .now{fill:var(--hot);stroke:var(--card);stroke-width:2}
 .trend text{font-size:11px;fill:var(--soft);font-weight:600}
-.trend text.v{fill:var(--ink);font-weight:800}
-.tfoot{display:flex;justify-content:space-between;align-items:center;margin-top:0;font-size:12px;color:var(--soft)}
-.tfoot .more{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink)}
-.tfoot .more svg{width:16px;height:16px;transform-origin:50% 50%;transition:transform .3s var(--ease)}
-.kw.open .tfoot .more svg{transform:rotate(180deg)}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 18px 16px}
+.tfoot{display:flex;justify-content:center;align-items:center;gap:6px;margin:14px -18px 0;min-height:48px;border-top:1px solid var(--line);background:var(--chip);font-size:15px;font-weight:700;color:var(--ink);transition:background .2s}
+.kw>button:hover .tfoot{background:color-mix(in srgb,var(--line) 55%,var(--chip))}
+.tfoot svg{width:18px;height:18px;transition:transform .3s var(--ease)}
+.tfoot .c,.kw.open .tfoot .o{display:none}
+.kw.open .tfoot .c{display:inline}
+.kw.open .tfoot svg{transform:rotate(180deg)}
+.kw.open .tfoot{border-bottom:1px solid var(--line)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:14px 14px 16px}
 .day{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;line-height:1.25;background:var(--chip)}
 .day i{display:block;font-style:normal;font-size:11px;color:var(--soft)}
-.day b{display:block;font-size:14px;font-weight:800;margin-top:2px}
+.day b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .day s{display:block;text-decoration:none;font-size:11px;font-weight:700;color:var(--soft)}
 .day s svg{width:8px;height:8px;fill:currentColor;margin-right:1px}
 .day .up{color:var(--up)}.day .dn{color:var(--dn)}
@@ -136,7 +122,7 @@ main{padding:20px 0 calc(40px + env(safe-area-inset-bottom,0px))}
 .view img{display:block;width:max(100%,900px);max-width:none;margin:0 auto;background:#fff}
 .view .x{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#06222e;display:grid;place-items:center;cursor:pointer}
 .view .vt{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:16px;right:70px;height:44px;display:flex;align-items:center;color:#fff;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-@media(max-width:380px){.ladder li{grid-template-columns:80px 1fr;padding:10px 14px}.kw>button{padding:14px 14px 10px}.days{padding:0 14px 14px;gap:4px}.rank strong{font-size:26px}}
+@media(max-width:380px){.kw>button{padding:16px 14px 0}.tfoot{margin:14px -14px 0}.days{padding:12px 10px 14px;gap:4px}.rank strong{font-size:36px}.kname b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -171,14 +157,6 @@ const canShare = files => { try { return !!(navigator.canShare && navigator.canS
 const SHARE = MOBILE && canShare([new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })]);
 const toast = (t, ms = 2800) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
 const WD = ['일','월','화','수','목','금','토'];
-const TIERS = [
-  { lo: 1, hi: 3, b: '1~3위', s: '최상위' },
-  { lo: 4, hi: 10, b: '4~10위', s: '첫 화면' },
-  { lo: 11, hi: 30, b: '11~30위', s: '상위권' },
-  { lo: 31, hi: 100, b: '31~100위', s: '중위권' },
-  { lo: 101, hi: 300, b: '101~300위', s: '하위권' },
-  { lo: 301, hi: Infinity, b: '300위 밖', s: '순위 밖' },
-];
 let data = null, cur = 0;
 
 // 순위 값: 숫자, 300+ 이면 301, 미수집이면 null
@@ -208,7 +186,7 @@ function deltaHTML(d, v){
   return `<span class="delta" aria-label="어제와 같아요">유지</span>`;
 }
 function chart(s){
-  const W = 320, H = 86, P = { l: 6, r: 34, t: 16, b: 18 };
+  const W = 320, H = 76, P = { l: 6, r: 34, t: 12, b: 18 };
   const vs = s.map(val);
   const real = vs.filter(v => v != null);
   if (real.length < 2) return '';
@@ -227,7 +205,7 @@ function chart(s){
     <line class="grid" x1="${P.l}" x2="${W - P.r}" y1="${y(worst)}" y2="${y(worst)}"/>
     <text x="${W - P.r + 6}" y="${y(best) + 4}">${best > 300 ? '밖' : best + '위'}</text>
     ${y(worst) - y(best) >= 13 ? `<text x="${W - P.r + 6}" y="${y(worst) + 4}">${worst > 300 ? '밖' : worst + '위'}</text>` : ''}
-    <path class="ar" d="${area}"/><path class="ln" d="${line}"/>${dots}
+    <path class="ln" d="${line}"/>${dots}
     <circle class="now" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5"/>
     <text x="${P.l}" y="${H - 3}">${esc(s[0].date.replace('-', '.'))}</text>
     <text x="${W - P.r}" y="${H - 3}" text-anchor="end">${esc(s[s.length - 1].date.replace('-', '.'))}</text>
@@ -249,7 +227,6 @@ function render(){
   const ks = st.keywords.map((k, i) => ({ k, i, ...now(k) }));
   const asof = ks.map(x => x.last && x.last.date).filter(Boolean).sort().pop();
   const ups = ks.filter(x => x.d > 0).length, dns = ks.filter(x => x.d < 0).length;
-  const tiers = TIERS.map((t, ti) => ({ t, ti, ks: ks.filter(x => x.v != null && x.v >= t.lo && x.v <= t.hi).sort((a, b) => a.v - b.v) })).filter(g => g.ks.length);
   const order = ks.slice().sort((a, b) => (a.v ?? 999) - (b.v ?? 999));
   const v = encodeURIComponent(data.updatedAt || '');
   $('#main').innerHTML = `
@@ -257,17 +234,10 @@ function render(){
       ${st.thumb ? `<img src="${esc(st.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       <div><h1>${esc(st.name)}</h1>${st.url ? `<a href="${esc(st.url)}" target="_blank" rel="noopener">플레이스 보기<svg class="ico" style="width:14px;height:14px" aria-hidden="true"><use href="#i-ext"/></svg></a>` : ''}</div>
     </div>
-    <p class="asof">${asof ? `<b>${esc(dayName(asof))}</b> 순위 · ` : ''}어제보다 오른 키워드 ${ups}개, 내린 키워드 ${dns}개</p>
+    <p class="asof">${asof ? `<b>${esc(dayName(asof))}</b> 기준 · ` : ''}어제보다 오른 키워드 <b style="color:var(--up)">${ups}개</b>, 내린 키워드 <b style="color:var(--dn)">${dns}개</b></p>
 
-    <section class="panel" aria-labelledby="h-l">
-      <h2 id="h-l">한눈에 보기</h2>
-      <p class="sub">키워드 ${ks.length}개가 지금 몇 위에 있는지 모았어요. 누르면 자세히 보여요.</p>
-      <ul class="ladder">${tiers.map(g => `<li class="t${g.ti}"><div class="tier"><b>${g.t.b}</b><span>${g.t.s}</span></div><div class="pills">${g.ks.map(x => `<button class="pill" type="button" data-go="${x.i}">${esc(x.k.keyword)}<em>${x.v > 300 ? '밖' : x.v}</em></button>`).join('')}</div></li>`).join('')}</ul>
-    </section>
-
-    <section class="panel" aria-labelledby="h-k">
-      <h2 id="h-k">키워드별 순위</h2>
-      <p class="sub">최근 2주 흐름이에요. 선이 위로 갈수록 순위가 높고, 점선은 2주 중 가장 높고 낮았던 순위예요.</p>
+    <section aria-labelledby="h-k">
+      <div class="sech"><h2 id="h-k">키워드별 순위</h2><p>그래프는 최근 2주 흐름이에요. 선이 위로 갈수록 순위가 높아요.<br><b>키워드를 누르면 일자별 등수가 나와요.</b></p></div>
       <ul class="kws">${order.map(x => `<li class="kw" id="kw${x.i}">
         <button type="button" aria-expanded="false" aria-controls="dy${x.i}" data-k="${x.i}">
           <div class="krow">
@@ -275,7 +245,7 @@ function render(){
             <div class="rankcol"><div class="rank">${x.v == null ? '<strong class="out">수집 전</strong>' : x.v > 300 ? '<strong class="out">300위 밖</strong>' : `<strong>${x.v}<small>위</small></strong>`}</div>${deltaHTML(x.d, x.v)}</div>
           </div>
           ${chart(x.s)}
-          <div class="tfoot"><span></span><span class="more">날짜별<svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></span></div>
+          <div class="tfoot"><span class="o">일자별 등수 보기</span><span class="c">접기</span><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></div>
         </button>
         <div class="days" id="dy${x.i}" hidden>${daysHTML(x.k)}</div>
       </li>`).join('')}</ul>
