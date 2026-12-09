@@ -109,6 +109,10 @@ input[readonly]{background:var(--chip);font-weight:800}
 .mine b{display:block;font-size:13px;color:var(--soft);margin-bottom:8px}
 .mine li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px;font-weight:700}
 .mine li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine li small{font-size:12px;font-weight:600;color:var(--soft)}
+.mine li+li{border-top:1px solid var(--line)}
+.mine .mini.sure{background:var(--bad);border-color:var(--bad);color:#fff}
+.mine .restore{margin-top:10px}
 .mine ul{list-style:none;margin:0;padding:0}
 @media(max-width:330px){.row3{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -129,7 +133,7 @@ input[readonly]{background:var(--chip);font-weight:800}
   <div class="headrow"><h1>블로그 배포 양식</h1><button class="reset" type="button" id="reset"><svg class="ico"><use href="#i-new"/></svg>새로 작성</button></div>
   <p class="sub">입력한 내용은 이 폰에 자동으로 남아요. 다 채우면 아래 버튼으로 엑셀 파일을 받으세요.</p>
 
-  <section class="sec" data-k="B"><h2>접수<button class="mini newst" type="button" id="newStore"><svg class="ico"><use href="#i-plus"/></svg>신규 업체</button></h2>
+  <section class="sec" data-k="B"><h2>접수<button class="mini newst" type="button" id="newStore"><svg class="ico"><use href="#i-plus"/></svg>업체 추가·삭제</button></h2>
     <label class="f"><span>접수일자<em>모든 업체에 같이 들어가요</em></span><input id="A" type="date"></label>
     <span class="msg">업체를 골라 주세요</span>
   </section>
@@ -170,7 +174,8 @@ const BASE = [
     h: ['주남저수지 카페', '창원 카페', '동읍 카페', '창원 베이커리카페', '창원 대형카페', '창원 소금빵', '창원 빙수', '대산파크골프장 카페'] }
 ];
 let mine = []; try { mine = JSON.parse(localStorage.getItem(MINE) || '[]').filter(x => x && x.key && x.url); } catch (e) {}
-const all = () => [...BASE, ...mine.map(x => ({ ...x, file: x.key, g: [], h: [], mine: true }))];
+let hidden = []; try { hidden = JSON.parse(localStorage.getItem('blogForm.hidden') || '[]'); } catch (e) {}
+const all = () => [...BASE.filter(x => !hidden.includes(x.key)), ...mine.map(x => ({ ...x, file: x.key, g: [], h: [], mine: true }))];
 const store = k => all().find(x => x.key === k);
 
 /* 플레이스 링크에서 업체 번호까지만 꺼내 모바일 주소로 바꿔요 */
@@ -305,17 +310,24 @@ function sheet(html, onClick){
   return d;
 }
 
-/* 신규 업체 추가 */
+/* 업체 추가·삭제 */
 $('#newStore').addEventListener('click', () => {
-  const list = () => mine.length ? `<div class="mine"><b>추가한 업체 · 이 폰에만 저장돼요</b><ul>${mine.map((x, i) => `<li><span>${esc(x.key)}</span><button class="mini" type="button" data-del="${i}">삭제</button></li>`).join('')}</ul></div>` : '';
-  const d = sheet(`<h2 id="nT">신규 업체 추가</h2><p>업체 이름과 네이버 플레이스 주소를 넣으면 업체 목록에 추가돼요.</p>
+  const list = () => { const a = all(); return `<div class="mine"><b>업체 목록 ${a.length}곳 · 삭제는 이 폰에만 적용돼요</b><ul>${a.map(x => `<li><span>${esc(x.key)}</span>${x.mine ? '<small>신규</small>' : ''}<button class="mini" type="button" data-del="${esc(x.key)}">삭제</button></li>`).join('') || '<li><span>업체가 없어요</span></li>'}</ul>${hidden.length ? `<button class="mini restore" type="button" data-restore>지운 기본 업체 되돌리기 (${hidden.length}곳)</button>` : ''}</div>`; };
+  const d = sheet(`<h2 id="nT">업체 추가·삭제</h2><p>업체 이름과 네이버 플레이스 주소를 넣으면 업체 목록에 추가돼요.</p>
     <label class="f" id="nmF"><span>업체 이름</span><input id="nName" autocomplete="off" placeholder="예: 천우목장 영등포2호점"><span class="msg">업체 이름을 입력해 주세요</span></label>
     <label class="f" id="nuF"><span>플레이스 주소</span><input id="nUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://m.place.naver.com/restaurant/…"><span class="msg" id="nErr"></span>
       <div class="got" id="nGot" hidden></div><p class="help">네이버 지도나 플레이스에서 복사한 주소를 그대로 붙여 넣으면, 업체 번호까지만 남겨 저장해요.</p></label>
     <div class="sheet-actions"><button class="btn ghost" type="button" data-a="no">취소</button><button class="btn" type="button" data-a="add">추가하기</button></div><div id="nList">${list()}</div>`,
   (e, d, close) => {
     const del = e.target.closest('[data-del]');
-    if (del) { const x = mine.splice(+del.dataset.del, 1)[0]; saveMine(); $('#nList', d).innerHTML = list(); cards().forEach(c => options($('select', c), $('select', c).value)); sync(); persist(); toast(`${x.key}을(를) 목록에서 뺐어요`); return; }
+    const refresh = () => { $('#nList', d).innerHTML = list(); cards().forEach(c => options($('select', c), $('select', c).value)); sync(); persist(); };
+    if (del) {
+      if (!del.classList.contains('sure')) { $$('.sure', d).forEach(b => { b.classList.remove('sure'); b.textContent = '삭제'; }); del.classList.add('sure'); del.textContent = '정말 삭제'; clearTimeout(del._t); del._t = setTimeout(() => { del.classList.remove('sure'); del.textContent = '삭제'; }, 3500); return; }
+      const k = del.dataset.del, i = mine.findIndex(x => x.key === k);
+      if (i >= 0) { mine.splice(i, 1); saveMine(); } else { hidden.push(k); try { localStorage.setItem('blogForm.hidden', JSON.stringify(hidden)); } catch (e) {} }
+      refresh(); toast(`${k}을(를) 업체 목록에서 지웠어요`); return;
+    }
+    if (e.target.closest('[data-restore]')) { const n = hidden.length; hidden = []; try { localStorage.removeItem('blogForm.hidden'); } catch (e) {} refresh(); toast(`기본 업체 ${n}곳을 되돌렸어요`); return; }
     if (!e.target.closest('[data-a=add]')) return;
     const name = $('#nName', d).value.trim(), r = placeUrl($('#nUrl', d).value);
     $('#nmF', d).classList.toggle('bad', !name);
@@ -336,7 +348,7 @@ $('#newStore').addEventListener('click', () => {
 });
 
 $('#reset').addEventListener('click', () => {
-  sheet('<h2>새로 작성할까요?</h2><p>지금 입력한 내용이 지워져요. 엑셀로 저장하지 않았다면 먼저 저장해 주세요. 추가한 신규 업체는 그대로 남아요.</p><div class="sheet-actions"><button class="btn ghost" type="button" data-a="no">취소</button><button class="btn" type="button" data-a="yes">지우고 새로 작성</button></div>',
+  sheet('<h2>새로 작성할까요?</h2><p>지금 입력한 내용이 지워져요. 엑셀로 저장하지 않았다면 먼저 저장해 주세요. 업체 목록은 그대로 남아요.</p><div class="sheet-actions"><button class="btn ghost" type="button" data-a="no">취소</button><button class="btn" type="button" data-a="yes">지우고 새로 작성</button></div>',
     (e, d, close) => { if (e.target.closest('[data-a=yes]')) { close(); fill(blank()); persist(); scrollTo({ top: 0 }); } });
   $('.backdrop [data-a=no]').focus();
 });
