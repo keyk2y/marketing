@@ -35,6 +35,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 .brand{display:flex;align-items:center;gap:10px;height:44px}
 .brand img{width:30px;height:30px;border-radius:8px}
 .brand b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.tabs{margin-left:auto;display:flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+.tabs a{min-height:36px;padding:0 12px;display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:none;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .weeks{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none;scroll-snap-type:x proximity}
 .weeks::-webkit-scrollbar{display:none}
 .weeks button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
@@ -109,7 +113,7 @@ main{padding:22px 0 calc(100px + env(safe-area-inset-bottom,0px))}
 </svg>
 <header class="top" id="top">
   <div class="inner">
-    <div class="brand"><img src="icon-192.png" alt=""><b>마케팅 보고</b></div>
+    <div class="brand"><img src="icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="./" aria-current="page">순위 보고</a><a href="blog/">블로그 양식</a></nav></div>
     <nav class="weeks" id="weeks" aria-label="주차 선택"></nav>
   </div>
 </header>

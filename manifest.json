@@ -1,7 +1,7 @@
 {
   "name": "마케팅 보고",
   "short_name": "마케팅 보고",
-  "description": "주차별 업체 플레이스 순위 캡처 보고",
+  "description": "주차별 업체 플레이스 순위 보고와 블로그 배포 양식",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
