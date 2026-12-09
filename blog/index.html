@@ -44,7 +44,8 @@ h1{margin:0;flex:1;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
 .sec>h2 .newst{margin-left:auto}
 .f{display:block;margin-bottom:14px}
 .f>span{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:15px;font-weight:700}
-.f>span em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--soft)}
+.f .lbl{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:15px;font-weight:700}
+.f .lbl em,.f>span em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--soft)}
 .f>span .req{color:var(--hot-ink);font-weight:800}
 input,textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:16px;transition:border-color .2s}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
@@ -86,6 +87,13 @@ input[readonly]{background:var(--chip);font-weight:800}
 .tags span{padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px}
 .tagbar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--soft)}
 .tagbar .mini{margin-left:auto}
+.hrec{margin-top:10px;padding:12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.hrec>b{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--soft)}
+.hrec .recs{margin-top:0}
+.hrec .recs button{display:inline-flex;align-items:center;gap:4px}
+.hrec .recs button i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--soft)}
+.hrec .recs button[aria-pressed=true] i{color:inherit;opacity:.7}
+.hrec .recs button .ico{width:14px;height:14px}
 .add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;margin:0 0 8px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:transparent;font-size:15px;font-weight:700;cursor:pointer}
 .add[disabled]{opacity:.45;cursor:default}
 .saved{font-size:13px;color:var(--soft);text-align:center;margin:8px 0 0}
@@ -125,6 +133,7 @@ input[readonly]{background:var(--chip);font-weight:800}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-new" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
 </svg>
@@ -159,19 +168,19 @@ const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const BASE = [
   { key: '천우목장', file: '천우목장 영등포1호점', url: 'https://m.place.naver.com/restaurant/1565435322',
     g: ['영등포역 고기집', '영등포 소고기 맛집', '영등포역 한우'],
-    h: ['영등포 고기집', '영등포역 고기집', '영등포 소고기 맛집', '영등포역 한우', '영등포 회식', '영등포 고기집 룸', '영등포역 맛집', '구워주는 고기집'] },
+    h: ['영등포 고기집', '영등포역 고기집', '영등포 소고기 맛집', '영등포역 한우', '영등포 회식', '영등포 고기집 룸', '영등포역 맛집', '구워주는 고기집', '영등포 고기맛집', '영등포역 소고기', '영등포 소고기집', '영등포역 회식', '영등포 모임 맛집', '영등포 한우 맛집', '영등포 소고기 룸'] },
   { key: '김한돈', file: '김한돈', url: 'https://m.place.naver.com/restaurant/1872109894',
     g: ['갈마동 삼겹살', '갈마동 맛집', '갈마동 고기집'],
-    h: ['갈마동 삼겹살', '갈마동 고기집', '갈마동 맛집', '대전 갈마동 맛집', '갈마동 회식장소', '갈마역 맛집', '대전 삼겹살 맛집', '갈마동 술집'] },
+    h: ['갈마동 삼겹살', '갈마동 고기집', '갈마동 맛집', '대전 갈마동 맛집', '갈마동 회식장소', '갈마역 맛집', '대전 삼겹살 맛집', '갈마동 술집', '갈마동 고깃집', '갈마동 고기 맛집', '대전 갈마동 고기집', '대전 서구 맛집', '대전 삼겹살', '월평동 맛집', '둔산동 고기집'] },
   { key: '족발신선생', file: '족발신선생 영등포점', url: 'https://m.place.naver.com/restaurant/1780386342',
     g: ['영등포 족발 맛집', '영등포 보쌈 맛집', '영등포역 족발'],
-    h: ['영등포 족발 맛집', '영등포 보쌈 맛집', '영등포역 족발', '영등포 족발 보쌈', '냉채족발', '영등포 회식', '영등포역 술집', '영등포 족발 추천'] },
+    h: ['영등포 족발 맛집', '영등포 보쌈 맛집', '영등포역 족발', '영등포 족발 보쌈', '냉채족발', '영등포 회식', '영등포역 술집', '영등포 족발 추천', '영등포 보쌈', '영등포역 보쌈', '영등포역 족발 보쌈', '영등포 족발 단체', '영등포 족발 예약', '영등포 모임 맛집', '영등포 술집 추천'] },
   { key: '영등포꽃삼', file: '영등포꽃삼', url: 'https://m.place.naver.com/restaurant/1311289417',
     g: ['영등포 삼겹살 맛집', '영등포역 고기집', '영등포역 삼겹살'],
-    h: ['영등포 삼겹살 맛집', '영등포 고기집', '영등포역 삼겹살', '영등포역 고기집', '영등포역 맛집', '영등포 회식', '영등포역 술집', '영등포 꽃삼겹'] },
+    h: ['영등포 삼겹살 맛집', '영등포 고기집', '영등포역 삼겹살', '영등포역 고기집', '영등포역 맛집', '영등포 회식', '영등포역 술집', '영등포 꽃삼겹', '영등포 삼겹살', '영등포 삼겹살집', '영등포 목살', '영등포 고깃집', '영등포 가성비 고기집', '영등포 모임 맛집', '영등포역 회식'] },
   { key: '카페272', file: '카페272', url: 'https://m.place.naver.com/restaurant/1125836257',
     g: ['주남저수지 카페', '창원 동읍 카페', '창원 베이커리카페'],
-    h: ['주남저수지 카페', '창원 카페', '동읍 카페', '창원 베이커리카페', '창원 대형카페', '창원 소금빵', '창원 빙수', '대산파크골프장 카페'] }
+    h: ['주남저수지 카페', '창원 카페', '동읍 카페', '창원 베이커리카페', '창원 대형카페', '창원 소금빵', '창원 빙수', '대산파크골프장 카페', '창원 동읍 카페', '주남저수지 카페 베이커리', '창원 디저트카페', '창원 브런치카페', '창원 데이트 카페', '창원 아기랑 카페', '창원 주차 카페'] }
 ];
 let mine = []; try { mine = JSON.parse(localStorage.getItem(MINE) || '[]').filter(x => x && x.key && x.url); } catch (e) {}
 let hidden = []; try { hidden = JSON.parse(localStorage.getItem('blogForm.hidden') || '[]'); } catch (e) {}
@@ -212,7 +221,9 @@ function card(v = {}){
           <label class="f"><span>총건수<em>자동</em></span><input data-c="J" readonly tabindex="-1" aria-label="총건수, 구동일수 곱하기 일건수로 자동 계산" placeholder="0"></label></div></div>
       <div class="grp"><h3>키워드</h3>
         <label class="f"><span>제목내 필수키워드</span><input data-c="G" autocomplete="off" placeholder="예: 영등포역 고기집"><div class="recs" data-r="G"></div></label>
-        <label class="f"><span>해시태그<em>쉼표로 나눠요</em></span><textarea data-c="H" placeholder="예: 영등포 고기집, 영등포역 한우"></textarea><div class="tags"></div><div class="tagbar"><span data-cnt></span><button class="mini" type="button" data-rh><svg class="ico"><use href="#i-spark"/></svg>추천 8개로 바꾸기</button></div></label>
+        <div class="f"><label><span class="lbl">해시태그<em>쉼표로 나눠요</em></span><textarea data-c="H" placeholder="예: 영등포 고기집, 영등포역 한우"></textarea></label>
+          <div class="tagbar"><span data-cnt></span><button class="mini" type="button" data-rh><svg class="ico"><use href="#i-spark"/></svg>상위 8개 넣기</button></div>
+          <div class="hrec" data-hrec hidden><b data-htitle></b><div class="recs" data-r="H"></div></div></div>
         <label class="f"><span>금지어</span><input data-c="K" autocomplete="off" placeholder="예: 구워줘요"></label></div>
       <div class="copy"><button class="mini" type="button" data-copy><svg class="ico"><use href="#i-copy"/></svg>원고·일정을 다른 업체에도 똑같이</button></div>
     </div>`;
@@ -239,9 +250,11 @@ function paint(c){
   a.href = st.url; a.textContent = st.url;
   const g = val(c, 'G'), t = val(c, 'H').split(',').map(x => x.trim()).filter(Boolean);
   $('[data-r=G]', c).innerHTML = st.g.map(k => `<button type="button" data-g="${esc(k)}" aria-pressed="${k === g}">${esc(k)}</button>`).join('');
-  $('.tags', c).innerHTML = t.map(x => `<span>${esc(x)}</span>`).join('');
-  $('[data-cnt]', c).textContent = t.length ? `${t.length}개` : '';
-  $('[data-rh]', c).hidden = !st.h.length || st.h.join(',') === t.join(',');
+  $('[data-cnt]', c).textContent = t.length ? `입력 ${t.length}개` : '입력 0개';
+  $('[data-rh]', c).hidden = !st.h.length || st.h.slice(0, 8).every(x => t.includes(x));
+  $('[data-hrec]', c).hidden = !st.h.length;
+  $('[data-htitle]', c).textContent = `추천 해시태그 ${st.h.length}개 · 눌러서 넣고 빼요 (검색 많은 순)`;
+  $('[data-r=H]', c).innerHTML = st.h.map((x, i) => { const on = t.includes(x); return `<button type="button" data-h="${esc(x)}" aria-pressed="${on}">${on ? '<svg class="ico"><use href="#i-check"/></svg>' : `<i>${i + 1}</i>`}${esc(x)}</button>`; }).join('');
   $('[data-copy]', c).parentElement.hidden = cards().length < 2;
 }
 function sync(){
@@ -251,9 +264,8 @@ function sync(){
   $('#addRow').disabled = cs.length >= all().length;
 }
 function autofill(c){ const st = store($('select', c).value); if (!st || !st.g.length) return;
-  const G = $('[data-c=G]', c), H = $('[data-c=H]', c); let f = [];
+  const G = $('[data-c=G]', c); let f = [];
   if (!G.value.trim()) { G.value = st.g[0]; f.push('제목 키워드'); }
-  if (!H.value.trim()) { H.value = st.h.join(','); f.push('해시태그'); }
   if (f.length) toast(`${st.key} 추천 ${f.join('와 ')}를 넣었어요`); }
 
 /* 상태 저장 */
@@ -285,7 +297,9 @@ $('#stores').addEventListener('click', e => {
   if (e.target.closest('.fold, .sum')) { c.classList.toggle('folded'); paint(c); persist(); return; }
   const sb = e.target.closest('.seg button'); if (sb) { $$('button', sb.parentElement).forEach(x => x.setAttribute('aria-pressed', x === sb)); paint(c); persist(); return; }
   const g = e.target.closest('[data-g]'); if (g) { $('[data-c=G]', c).value = g.dataset.g; paint(c); persist(); return; }
-  if (e.target.closest('[data-rh]')) { const st = store($('select', c).value); $('[data-c=H]', c).value = st.h.join(','); paint(c); persist(); toast(`${st.key} 추천 해시태그 ${st.h.length}개를 넣었어요`); return; }
+  const tagsOf = () => val(c, 'H').split(',').map(x => x.trim()).filter(Boolean), setTags = t => { $('[data-c=H]', c).value = t.join(','); paint(c); persist(); };
+  const hb = e.target.closest('[data-h]'); if (hb) { const t = tagsOf(), k = hb.dataset.h; setTags(t.includes(k) ? t.filter(x => x !== k) : [...t, k]); return; }
+  if (e.target.closest('[data-rh]')) { const st = store($('select', c).value), t = tagsOf(), add = st.h.slice(0, 8).filter(x => !t.includes(x)); setTags([...t, ...add]); toast(`상위 해시태그 ${add.length}개를 넣었어요`); return; }
   if (e.target.closest('[data-copy]')) {
     const v = Object.fromEntries([...'CDEFI'].map(k => [k, val(c, k)]));
     cards().filter(x => x !== c).forEach(x => { ['E', 'F', 'I'].forEach(k => $(`[data-c=${k}]`, x).value = v[k]); ['C', 'D'].forEach(k => $$(`[data-c=${k}] button`, x).forEach(b => b.setAttribute('aria-pressed', b.textContent === v[k]))); calcJ(x); paint(x); });
@@ -294,7 +308,7 @@ $('#stores').addEventListener('click', e => {
 });
 /* 기능이 없는 여백을 누르면 펼쳐진 업체를 접어요: 카드 안 여백이면 그 업체, 카드 밖 여백이면 펼쳐진 업체 모두 */
 document.addEventListener('click', e => {
-  if (e.target.closest('button,a,input,select,textarea,label,.seg,.recs,.tags,.tagbar,.dock,.toast,.backdrop') || $('.backdrop')) return;
+  if (e.target.closest('button,a,input,select,textarea,label,.seg,.recs,.tags,.tagbar,.hrec,.dock,.toast,.backdrop') || $('.backdrop')) return;
   if (String(getSelection?.() || '').trim()) return;
   const inCard = e.target.closest('.store'), list = inCard ? [inCard] : cards();
   let n = 0;
