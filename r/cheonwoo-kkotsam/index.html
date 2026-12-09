@@ -19,7 +19,7 @@ VOICE: 사장님께 드리는 조용한 일일 순위표. 숫자가 주인공.
 SCENE: 가게 사장님이 쉬는 시간에 폰으로 "오늘 우리 가게 몇 등이지?"를 3초 안에 확인.
 COLOUR and TYPE: 마케팅 보고 본 앱과 같은 세계. 얼음빛 #dff1f7, 잉크 #06222e, 핫핑크는 저장 버튼에만.
   순위 변화는 원본 리포트 관례 그대로: 오르면 빨강, 내리면 파랑. Pretendard, 숫자는 고정폭.
-LAYOUT: 업체 탭, 한눈에 보는 순위 사다리, 키워드별 순위와 2주 흐름, 맨 아래 캡처 원본 사진.
+LAYOUT: 업체 탭, 오늘 순위 3열 타일(누르면 해당 키워드로 이동), 키워드별 순위와 2주 흐름, 맨 아래 캡처 원본 사진.
 */
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#041a23);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#10394a);--line:light-dark(#c3e1eb,#2b5e72);--soft:light-dark(#43626d,#a9cbd7);--chip:light-dark(#eef8fb,#0a2b39);--hot:#ff2e7e;--hot-ink:#e0185f;--up:light-dark(#e5262f,#ff7d7d);--dn:light-dark(#1f6fe0,#7db7ff);--up-bg:light-dark(#fdeced,rgba(255,96,96,.2));--dn-bg:light-dark(#e8f0fd,rgba(96,160,255,.2));--shadow:light-dark(0 6px 20px -8px rgba(6,34,46,.22),0 8px 24px -10px rgba(0,0,0,.75));--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -52,6 +52,23 @@ main{padding:20px 0 calc(40px + env(safe-area-inset-bottom,0px))}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-top:30px;overflow:hidden}
 .panel>h2{margin:0;padding:18px 18px 4px;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .panel>.sub{margin:0;padding:0 18px 12px;font-size:14px;color:var(--soft)}
+
+/* 오늘 순위 한눈에 */
+.glance{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:100%;aspect-ratio:1;padding:11px 10px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);text-align:left;cursor:pointer;transition:transform .2s var(--ease),border-color .2s}
+.tile:active{transform:scale(.97)}
+.tile.up{background:light-dark(color-mix(in srgb,#e5262f 9%,#fff),color-mix(in srgb,#ff7d7d 22%,#10394a));border-color:color-mix(in srgb,var(--up) 45%,var(--line))}
+.tile.dn{background:light-dark(color-mix(in srgb,#1f6fe0 9%,#fff),color-mix(in srgb,#7db7ff 22%,#10394a));border-color:color-mix(in srgb,var(--dn) 45%,var(--line))}
+.tile>b{font-size:14px;font-weight:700;line-height:1.3;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile .tr{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.tile strong{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.tile strong small{font-size:14px;font-weight:700;margin-left:1px;letter-spacing:0}
+.tile strong.out{font-size:16px;letter-spacing:-.01em;color:var(--soft)}
+.tile .delta{height:24px;padding:0 8px;font-size:13px}
+.tile.up .delta.up,.tile.dn .delta.dn{background:var(--card)}
+.kw.flash{animation:fl 1.2s var(--ease)}
+@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--hot),var(--shadow)}100%{box-shadow:var(--shadow)}}
+@media(max-width:360px){.glance{gap:6px}.tile{padding:9px 8px 8px}.tile strong{font-size:26px}.tile>b{font-size:13px}}
 
 /* 키워드 목록 */
 .sech{margin:30px 2px 14px}
@@ -235,6 +252,11 @@ function render(){
       <div><h1>${esc(st.name)}</h1>${st.url ? `<a href="${esc(st.url)}" target="_blank" rel="noopener">플레이스 보기<svg class="ico" style="width:14px;height:14px" aria-hidden="true"><use href="#i-ext"/></svg></a>` : ''}</div>
     </div>
     <p class="asof">${asof ? `<b>${esc(dayName(asof))}</b> 기준 · ` : ''}어제보다 오른 키워드 <b style="color:var(--up)">${ups}개</b>, 내린 키워드 <b style="color:var(--dn)">${dns}개</b></p>
+
+    <ul class="glance" aria-label="오늘 키워드별 순위">${order.map(x => `<li><button class="tile${x.v != null && x.v <= 300 && x.d > 0 ? ' up' : x.v != null && x.v <= 300 && x.d < 0 ? ' dn' : ''}" type="button" data-go="${x.i}" aria-label="${esc(x.k.keyword)} ${esc(label(x.v))}, 아래에서 자세히 보기">
+      <b>${esc(x.k.keyword)}</b>
+      <span class="tr">${x.v == null ? '<strong class="out">수집 전</strong>' : x.v > 300 ? '<strong class="out">300위 밖</strong>' : `<strong>${x.v}<small>위</small></strong>`}${deltaHTML(x.d, x.v)}</span>
+    </button></li>`).join('')}</ul>
 
     <section aria-labelledby="h-k">
       <div class="sech"><h2 id="h-k">키워드별 순위</h2><p>그래프는 최근 2주 흐름이에요. 선이 위로 갈수록 순위가 높아요.<br><b>키워드를 누르면 일자별 등수가 나와요.</b></p></div>
