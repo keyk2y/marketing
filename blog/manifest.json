@@ -1,0 +1,16 @@
+{
+  "name": "블로그 배포 양식",
+  "short_name": "블로그 양식",
+  "description": "블로그 배포 양식을 폰에서 입력하고 엑셀로 저장",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dff1f7",
+  "theme_color": "#06222e",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

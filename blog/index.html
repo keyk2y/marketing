@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>블로그 배포 양식</title>
+<meta name="description" content="블로그 배포 양식을 폰에서 입력하고 엑셀 파일로 저장하는 앱">
+<meta name="theme-color" content="#06222e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="블로그 양식">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/*
+VOICE: 실무용 입력 양식. 엑셀 한 줄을 폰에서 빠르게 채우는 도구.
+SCENE: 거래처와 통화하거나 카톡을 보며 한 손으로 입력하고, 엑셀로 받아 바로 전달.
+COLOUR and TYPE: 마케팅 보고와 같은 세계. 얼음빛 #dff1f7, 잉크 #06222e, 핫핑크 #ff2e7e는 저장 버튼과 선택 상태에만. Pretendard.
+LAYOUT: 엑셀 열 순서대로 묶은 입력 카드 4개, 하단에 떠 있는 엑셀 저장 버튼.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3140);--line:light-dark(#c3e1eb,#1d4a5c);--soft:light-dark(#43626d,#9fc3d0);--chip:light-dark(#eef8fb,#0f3a4b);--hot:#ff2e7e;--hot-ink:#e0185f;--bad:light-dark(#c4123f,#ff7a9c);--shadow:light-dark(0 6px 20px -10px rgba(6,34,46,.22),0 6px 20px -10px rgba(0,0,0,.6));--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--hot);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;height:44px}
+.top img{width:30px;height:30px;border-radius:8px}
+.top b{flex:1;font-size:17px;font-weight:800}
+.reset{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+h1{margin:18px 0 4px;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
+.sub{margin:0 0 18px;color:var(--soft);font-size:15px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 14px 6px;margin-bottom:14px}
+.sec h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--soft)}
+.f{display:block;margin-bottom:14px}
+.f>span{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:15px;font-weight:700}
+.f>span em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--soft)}
+.f>span .req{color:var(--hot-ink);font-weight:800}
+input,textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fbfdfe,#0a2a37);font-size:16px;transition:border-color .2s}
+textarea{min-height:88px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--ink);outline:none}
+input::placeholder,textarea::placeholder{color:light-dark(#7f98a1,#6f93a0)}
+.bad input,.bad textarea{border-color:var(--bad)}
+.f>.msg{display:none;margin:6px 0 0;font-size:13px;color:var(--bad);font-weight:600}
+.bad>.msg{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.urls{display:grid;gap:8px}
+.url{display:flex;gap:8px;align-items:center}
+.url .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12.5px;font-weight:800}
+.url .x{flex:none;width:44px;height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--soft)}
+.add{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:10px 0 4px;padding:0 14px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:15px;font-weight:600;cursor:pointer}
+.auto{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--soft);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px}
+.saved{font-size:13px;color:var(--soft);text-align:center;margin:8px 0 0}
+
+.dock{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;justify-content:center;pointer-events:none}
+.go{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 26px;border-radius:999px;border:0;background:var(--hot-ink);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 14px 30px -12px rgba(6,34,46,.55),0 4px 10px -4px rgba(255,46,126,.45);transition:background .2s,transform .2s var(--ease)}
+.go:hover{background:#c4124f}.go:active{transform:scale(.97)}.go[disabled]{opacity:.6}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);width:max-content;max-width:min(92vw,480px);text-align:center;z-index:70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.backdrop{position:fixed;inset:0;background:rgba(6,34,46,.5);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.sheet{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 8px;font-size:20px;font-weight:800}
+.sheet p{margin:0 0 18px;line-height:1.6;color:var(--soft)}
+.sheet-actions{display:flex;gap:8px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:0;background:var(--hot-ink);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:330px){.row3{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+</svg>
+<main class="wrap">
+  <div class="top"><img src="icon-192.png" alt=""><b>블로그 배포 양식</b><button class="reset" type="button" id="reset"><svg class="ico"><use href="#i-new"/></svg>새로 작성</button></div>
+  <h1 id="title">새 양식</h1>
+  <p class="sub">입력한 내용은 이 폰에 자동으로 남아요. 다 채우면 아래 버튼으로 엑셀 파일을 받으세요.</p>
+
+  <section class="sec"><h2>업체와 접수</h2>
+    <label class="f" data-k="name"><span>업체 이름 <span class="req">*</span><em>파일 이름에 쓰여요</em></span><input id="name" autocomplete="off" placeholder="예: 천우목장 영등포1호점"><span class="msg">업체 이름을 입력해 주세요</span></label>
+    <label class="f"><span>접수일자</span><input id="A" type="date"></label>
+    <div class="f" data-k="B"><span>플레이스 URL <span class="req">*</span><em>여러 개 붙여넣어도 줄마다 나뉘어요</em></span>
+      <div class="urls" id="urls"></div>
+      <button class="add" type="button" id="addUrl"><svg class="ico"><use href="#i-plus"/></svg>URL 추가</button>
+      <span class="msg" id="urlMsg">플레이스 URL을 하나 이상 입력해 주세요</span></div>
+  </section>
+
+  <section class="sec"><h2>원고</h2>
+    <div class="f"><span>원고생성종류</span><div class="seg" data-seg="C"><button type="button">후기성</button><button type="button">정보성</button></div></div>
+    <div class="f"><span>사진</span><div class="seg" data-seg="D"><button type="button">직접업로드</button><button type="button">플레이스크롤링</button><button type="button">ai생성</button></div></div>
+  </section>
+
+  <section class="sec"><h2>일정과 건수</h2>
+    <label class="f"><span>시작일자</span><input id="E" type="date"></label>
+    <div class="row3">
+      <label class="f"><span>구동일수</span><input id="F" type="number" inputmode="numeric" min="0" placeholder="7"></label>
+      <label class="f"><span>일건수</span><input id="I" type="number" inputmode="numeric" min="0" placeholder="2"></label>
+      <label class="f"><span>총건수<button class="auto" type="button" id="autoJ" hidden>자동 계산</button></span><input id="J" type="number" inputmode="numeric" min="0" placeholder="14"></label>
+    </div>
+  </section>
+
+  <section class="sec"><h2>키워드</h2>
+    <label class="f"><span>제목내 필수키워드</span><input id="G" autocomplete="off" placeholder="예: 영등포역 고기집"></label>
+    <label class="f"><span>해시태그<em>쉼표로 나눠요</em></span><textarea id="H" placeholder="예: 영등포 고기집, 영등포역 한우, 영등포역 회식"></textarea><div class="tags" id="tags"></div></label>
+    <label class="f"><span>금지어</span><input id="K" autocomplete="off" placeholder="예: 구워줘요"></label>
+  </section>
+  <p class="saved" id="saved"></p>
+</main>
+<div class="dock"><button class="go" type="button" id="save"><svg class="ico"><use href="#i-dl"/></svg><span>엑셀로 저장</span></button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'blogForm.draft';
+const UA = navigator.userAgent, IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dot = v => v ? v.replace(/-/g, '.') : '';
+const toast = (t, ms = 2800) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
+const xml = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let jManual = false;
+
+function blank(){ const t = new Date(), n = new Date(); n.setDate(t.getDate() + 1);
+  return { name: '', A: iso(t), B: [''], C: '후기성', D: '플레이스크롤링', E: iso(n), F: '7', G: '', H: '', I: '2', J: '', K: '', jManual: false }; }
+function read(){
+  return { name: $('#name').value.trim(), A: $('#A').value, B: $$('#urls input').map(i => i.value.trim()), C: $('[data-seg=C] [aria-pressed=true]')?.textContent || '', D: $('[data-seg=D] [aria-pressed=true]')?.textContent || '',
+    E: $('#E').value, F: $('#F').value, G: $('#G').value.trim(), H: $('#H').value.trim(), I: $('#I').value, J: $('#J').value, K: $('#K').value.trim(), jManual };
+}
+function urlRow(v = ''){ const d = document.createElement('div'); d.className = 'url';
+  d.innerHTML = '<span class="n"></span><input type="url" inputmode="url" autocomplete="off" placeholder="https://m.place.naver.com/restaurant/…"><button class="x" type="button" aria-label="이 URL 지우기"><svg class="ico"><use href="#i-x"/></svg></button>';
+  d.querySelector('input').value = v; return d; }
+function renumber(){ $$('#urls .url').forEach((r, i) => { r.querySelector('.n').textContent = i + 1; r.querySelector('.x').hidden = $$('#urls .url').length === 1; }); }
+function fill(s){
+  $('#name').value = s.name; $('#A').value = s.A; $('#E').value = s.E; ['F', 'G', 'H', 'I', 'J', 'K'].forEach(k => $('#' + k).value = s[k] ?? '');
+  $('#urls').replaceChildren(...(s.B && s.B.length ? s.B : ['']).map(urlRow)); renumber();
+  ['C', 'D'].forEach(k => $$(`[data-seg=${k}] button`).forEach(b => b.setAttribute('aria-pressed', b.textContent === s[k])));
+  jManual = !!s.jManual; calcJ(); tags(); title();
+}
+function calcJ(){ if (!jManual) { const f = +$('#F').value, i = +$('#I').value; $('#J').value = f && i ? f * i : ''; } $('#autoJ').hidden = !jManual; }
+function tags(){ const t = $('#H').value.split(',').map(x => x.trim()).filter(Boolean); $('#tags').innerHTML = t.map(x => `<span>${xml(x)}</span>`).join(''); }
+function title(){ $('#title').textContent = $('#name').value.trim() || '새 양식'; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(read())); $('#saved').textContent = '이 폰에 임시 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); } catch (e) {} }
+
+let draft = null; try { draft = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+fill(draft || blank());
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'J') { jManual = e.target.value !== ''; }
+  if (e.target.id === 'F' || e.target.id === 'I' || e.target.id === 'J') calcJ();
+  if (e.target.id === 'H') tags();
+  if (e.target.id === 'name') title();
+  e.target.closest('.bad')?.classList.remove('bad');
+  persist();
+});
+$('#autoJ').addEventListener('click', () => { jManual = false; calcJ(); persist(); });
+$$('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); persist(); }));
+$('#addUrl').addEventListener('click', () => { const r = urlRow(); $('#urls').appendChild(r); renumber(); r.querySelector('input').focus(); persist(); });
+$('#urls').addEventListener('click', e => { const x = e.target.closest('.x'); if (!x) return; x.closest('.url').remove(); renumber(); persist(); });
+$('#urls').addEventListener('paste', e => {
+  const inp = e.target.closest('input'); if (!inp) return;
+  const lines = (e.clipboardData?.getData('text') || '').split(/[\r\n\s]+/).map(s => s.trim()).filter(Boolean);
+  if (lines.length < 2) return;
+  e.preventDefault(); inp.value = lines[0]; let after = inp.closest('.url');
+  lines.slice(1).forEach(v => { const r = urlRow(v); after.after(r); after = r; });
+  renumber(); persist(); toast(`URL ${lines.length}개를 넣었어요`);
+});
+$('#reset').addEventListener('click', () => {
+  const d = document.createElement('div'); d.className = 'backdrop';
+  d.innerHTML = '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="rT"><h2 id="rT">새로 작성할까요?</h2><p>지금 입력한 내용이 지워져요. 엑셀로 저장하지 않았다면 먼저 저장해 주세요.</p><div class="sheet-actions"><button class="btn ghost" type="button" data-a="no">취소</button><button class="btn" type="button" data-a="yes">지우고 새로 작성</button></div></section>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (e.target === d || a === 'no') d.remove(); if (a === 'yes') { d.remove(); fill(blank()); persist(); scrollTo({ top: 0 }); } });
+  d.querySelector('[data-a=no]').focus();
+});
+
+/* 엑셀 만들기: 원본 양식(template.xlsx)의 머리줄·서식·드롭다운은 그대로 두고 2행부터 값을 채워요 */
+const col = 'ABCDEFGHIJK';
+const cell = (ref, v, num, style) => v === '' || v == null ? '' : num && /^\d+(\.\d+)?$/.test(String(v)) ? `<c r="${ref}"${style ? ` s="${style}"` : ''}><v>${v}</v></c>` : `<c r="${ref}"${style ? ` s="${style}"` : ''} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+async function build(s){
+  const r = await fetch('template.xlsx', { cache: 'no-cache' }); if (!r.ok) throw new Error('엑셀 양식을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+  const z = await JSZip.loadAsync(await r.arrayBuffer());
+  const urls = s.B.filter(Boolean), n = Math.max(2, urls.length + 1);
+  const v = { A: dot(s.A), C: s.C, D: s.D, E: dot(s.E), F: s.F, G: s.G, H: s.H, I: s.I, J: s.J, K: s.K };
+  let rows = '';
+  for (let i = 2; i <= n; i++) {
+    let cs = '';
+    for (const c of col) {
+      if (c === 'B') cs += cell('B' + i, urls[i - 2], false, 3);
+      else if (i === 2) cs += cell(c + i, v[c], 'FIJ'.includes(c));
+    }
+    rows += `<row r="${i}" spans="1:11">${cs}</row>`;
+  }
+  let sheet = await z.file('xl/worksheets/sheet1.xml').async('string');
+  sheet = sheet.replace('</row></sheetData>', `</row>${rows}</sheetData>`).replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:K${n}"/>`);
+  if (urls.length) {
+    sheet = sheet.replace('<pageMargins', `<hyperlinks>${urls.map((u, i) => `<hyperlink ref="B${i + 2}" r:id="rId${i + 1}"/>`).join('')}</hyperlinks><pageMargins`);
+    z.file('xl/worksheets/_rels/sheet1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${urls.map((u, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xml(u)}" TargetMode="External"/>`).join('')}</Relationships>`);
+  }
+  z.file('xl/worksheets/sheet1.xml', sheet);
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = (await z.file('docProps/core.xml').async('string')).replace(/(<dcterms:modified[^>]*>)[^<]*/, `$1${now}`);
+  z.file('docProps/core.xml', core);
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function check(s){
+  let first = null; const bad = el => { el.classList.add('bad'); first = first || el; };
+  if (!s.name) bad($('[data-k=name]'));
+  if (!s.B.some(Boolean)) bad($('[data-k=B]'));
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.querySelector('input')?.focus({ preventScroll: true }); }
+  return !first;
+}
+$('#save').addEventListener('click', async () => {
+  const s = read(); if (!check(s)) { toast('빨간 칸을 채워 주세요'); return; }
+  const b = $('#save'); b.disabled = true;
+  try {
+    const blob = await build(s), name = `블로그배포양식(${s.name}).xlsx`.replace(/[\\/:*?"<>|]/g, '_');
+    const file = new File([blob], name, { type: blob.type });
+    let shared = false;
+    if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); shared = true; } catch (e) { if (e && e.name === 'AbortError') { b.disabled = false; return; } }
+    }
+    if (!shared) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
+    toast(shared ? '엑셀 파일을 보냈어요' : `${name} 저장했어요`);
+  } catch (err) { toast(err.message || '엑셀을 만들지 못했어요'); }
+  b.disabled = false;
+});
+}
+
+/* 서비스 워커: 홈 화면 앱으로 설치할 수 있게 해요 */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+
+/* 브라우저로 열었을 때 "앱으로 설치할까요?" 창을 띄워요 (급여달력과 같은 방식) */
+(function(){
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) return;
+  var KEY = 'blogForm.installSnooze', deferred = null, shown = false;
+  function snoozed(){ try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+  function snooze(){ try { localStorage.setItem(KEY, String(Date.now() + 3 * 86400000)); } catch (e) {} }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  function close(){ var p = document.getElementById('instPop'); if (p) p.remove(); }
+  function popup(){
+    if (shown || snoozed() || document.getElementById('instPop')) return;
+    if (!deferred && !ios) return;
+    shown = true;
+    var d = document.createElement('div');
+    d.className = 'backdrop'; d.id = 'instPop';
+    d.innerHTML = '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="instT">' +
+      '<h2 id="instT">앱으로 설치할까요?</h2><p>' +
+      (deferred ? '홈 화면에 아이콘이 생기고, 주소창 없이 앱처럼 열려요.' : '아래 가운데 <b>공유 버튼</b>을 누르고 <b>홈 화면에 추가</b>를 선택하면 앱처럼 쓸 수 있어요.') + '</p>' +
+      '<div class="sheet-actions">' + (deferred ? '<button class="btn" id="instGo" type="button">설치</button>' : '') +
+      '<button class="btn' + (deferred ? ' ghost' : '') + '" id="instLater" type="button">' + (deferred ? '나중에' : '확인') + '</button></div></section>';
+    document.body.appendChild(d);
+    var go = document.getElementById('instGo');
+    if (go) go.addEventListener('click', function(){
+      var ev = deferred; deferred = null; close();
+      try { ev.prompt(); if (ev.userChoice) ev.userChoice.then(function(c){ if (!c || c.outcome !== 'accepted') snooze(); }); } catch (e) {}
+    });
+    document.getElementById('instLater').addEventListener('click', function(){ snooze(); close(); });
+  }
+  var kakao = /KAKAOTALK/i.test(navigator.userAgent);
+  function kakaoPopup(){
+    if (snoozed() || document.getElementById('instPop')) return;
+    var u = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]);
+    var d = document.createElement('div');
+    d.className = 'backdrop'; d.id = 'instPop';
+    d.innerHTML = '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="instT">' +
+      '<h2 id="instT">다른 브라우저로 열어 주세요</h2>' +
+      '<p>카카오톡 안에서는 앱을 설치할 수 없어요. ' + (ios ? '사파리' : '크롬') + '로 열면 설치할 수 있어요.</p>' +
+      '<div class="sheet-actions"><a class="btn" href="' + u + '">브라우저로 열기</a>' +
+      '<button class="btn ghost" id="instLater" type="button">그냥 쓰기</button></div></section>';
+    document.body.appendChild(d);
+    document.getElementById('instLater').addEventListener('click', function(){ snooze(); close(); });
+  }
+  if (kakao) { setTimeout(kakaoPopup, 800); return; }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; setTimeout(popup, 1200); });
+  window.addEventListener('appinstalled', function(){ deferred = null; close(); });
+  if (ios) setTimeout(popup, 2500);
+})();
+</script>
+</body>
+</html>
