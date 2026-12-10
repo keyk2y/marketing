@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 .weeks button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
 .weeks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-main{padding:22px 0 calc(100px + env(safe-area-inset-bottom,0px))}
+main.inner{padding-top:22px;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .head{margin:0 0 18px}
 .head h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .head p{margin:6px 0 0;color:var(--soft);font-size:15px}
