@@ -1,0 +1,45 @@
+# 거래처 앱 일괄 업데이트
+# 매일 작업이 각 거래처 저장소의 pending(대기) 가지에 올려 둔 새 순위를, 이 작업을 돌리면
+# 모든 거래처 화면(main 가지)에 한 번에 반영해요. 거래처 목록은 clients.json.
+# 비밀값 CLIENT_PUSH_TOKEN: 거래처 저장소 Contents 읽기·쓰기 권한이 있는 GitHub 열쇠.
+name: 거래처 앱 업데이트
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: update-clients
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: clients.json
+          sparse-checkout-cone-mode: false
+      - name: 대기 중인 순위를 거래처 화면에 반영
+        env:
+          GH_TOKEN: ${{ secrets.CLIENT_PUSH_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::CLIENT_PUSH_TOKEN 비밀값이 아직 없어요. 저장소 Settings → Secrets 에 넣어 주세요."
+            exit 1
+          fi
+          fail=0
+          for repo in $(jq -r '.[].repo' clients.json); do
+            p=$(gh api "repos/$OWNER/$repo/git/ref/heads/pending" --jq .object.sha 2>/dev/null || true)
+            m=$(gh api "repos/$OWNER/$repo/git/ref/heads/main" --jq .object.sha 2>/dev/null || true)
+            if [ -z "$p" ]; then echo "$repo: 대기 중인 새 순위가 없어요"; continue; fi
+            if [ "$p" = "$m" ]; then echo "$repo: 이미 최신이에요"; continue; fi
+            if gh api -X PATCH "repos/$OWNER/$repo/git/refs/heads/main" -f sha="$p" -F force=true >/dev/null; then
+              echo "$repo: 반영했어요"
+              echo "- $repo: 반영했어요" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$repo 반영에 실패했어요"
+              fail=1
+            fi
+          done
+          exit $fail

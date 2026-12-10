@@ -101,6 +101,19 @@ main{padding:22px 0 calc(100px + env(safe-area-inset-bottom,0px))}
 .rows .th{flex:none;width:40px;height:40px;border-radius:50%;background:#fff no-repeat -9px -7px/480px auto;border:1px solid var(--line)}
 .rows b{flex:1;font-size:16px;font-weight:700;overflow-wrap:anywhere}
 .rows .mini.ok{pointer-events:none}
+/* 거래처 앱 일괄 업데이트 */
+.cl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 18px;box-shadow:var(--shadow);max-width:560px}
+.cl h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.cl .st{margin:3px 0 12px;font-size:14px;color:var(--soft);line-height:1.5}
+.cl .st b{color:var(--ink)}
+.cl ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.cl li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:8px 10px 8px 12px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:15px}
+.cl li a{font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);overflow-wrap:anywhere}
+.tag{flex:none;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.tag.wait{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cl .btn{width:100%;gap:8px}
+.cl .btn .ico{width:18px;height:18px}
+.cl small{display:block;margin-top:8px;font-size:13px;color:var(--soft);text-align:center;line-height:1.5}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -109,6 +122,7 @@ main{padding:22px 0 calc(100px + env(safe-area-inset-bottom,0px))}
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <header class="top" id="top">
@@ -214,6 +228,7 @@ function render(){
   const year = (/^(\d{4})/.exec(w.title) || [])[1];
   $('#main').innerHTML = `
     <div class="head"><h1>${esc(w.title.replace(/^\d{4}년\s*/, ''))}</h1><p>${esc([year && year + '년', prettyDate(w.date) && prettyDate(w.date) + ' 캡처', `업체 ${items.length}곳`].filter(Boolean).join(' · '))}</p>${stamp(w)}</div>
+    <section class="cl" id="cl" aria-labelledby="clT" hidden></section>
     <div class="list">${items.map((it, i) => `
       <article class="card"><header><span class="num" aria-hidden="true">${i + 1}</span><h2>${esc(it.name)}</h2>
         <button class="mini" type="button" data-save="${i}" aria-label="${esc(it.name)} 사진첩에 저장"><svg class="ico"><use href="#i-dl"/></svg><span>저장</span></button></header>
@@ -224,7 +239,51 @@ function render(){
   $('#saveAll').setAttribute('aria-label', `업체 ${items.length}곳 중 골라 저장`);
   $('#shareAll').hidden = !SHARE;
   filesOf(w).catch(() => {});
+  paintClients();
 }
+
+/* 거래처 앱: 매일 작업은 거래처 저장소의 pending(대기) 가지에 올려 두고, 버튼을 눌러야 거래처 화면(main)에 반영돼요 */
+const GH = 'https://api.github.com/repos/keyk2y/';
+const RUN_URL = 'https://github.com/keyk2y/marketing/actions/workflows/update-clients.yml';
+let clients = null;
+async function loadClients(){
+  try {
+    const list = await fetch('clients.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []);
+    const [runs, ...cmp] = await Promise.all([
+      fetch(GH + 'marketing/actions/workflows/update-clients.yml/runs?per_page=1').then(r => r.ok ? r.json() : null).catch(() => null),
+      ...list.map(c => fetch(GH + c.repo + '/compare/main...pending').then(r => r.status === 404 ? { ahead_by: 0 } : r.ok ? r.json() : null).catch(() => null)),
+    ]);
+    const run = runs && runs.workflow_runs && runs.workflow_runs[0];
+    clients = {
+      running: !!run && run.status !== 'completed',
+      failed: !!run && run.status === 'completed' && run.conclusion === 'failure' ? run.html_url : '',
+      list: list.map((c, i) => {
+        const x = cmp[i];
+        const last = x && x.commits && x.commits.length ? x.commits[x.commits.length - 1].commit.committer.date : '';
+        return { ...c, state: !x ? 'unknown' : x.ahead_by > 0 ? 'wait' : 'ok', since: last };
+      }),
+    };
+  } catch (e) { clients = null; }
+  paintClients();
+}
+function paintClients(){
+  const el = $('#cl'); if (!el) return;
+  if (!clients || !clients.list.length) { el.hidden = true; return; }
+  const waits = clients.list.filter(c => c.state === 'wait').length;
+  const when = d => { const t = new Date(d); return isNaN(t) ? '' : ` · ${t.getMonth() + 1}월 ${t.getDate()}일`; };
+  const st = clients.running ? '<b>거래처 화면에 반영하고 있어요.</b> 1~2분 뒤에 바뀌어요.'
+    : waits ? `새 순위가 <b>${waits}곳</b>에서 반영을 기다리고 있어요.`
+    : clients.list.some(c => c.state === 'unknown') ? '상태를 확인하지 못했어요. 잠시 후 다시 열어 주세요.'
+    : '모든 거래처 화면이 최신이에요.';
+  el.hidden = false;
+  el.innerHTML = `<h2 id="clT">거래처 앱</h2>
+    <p class="st">${st}${clients.failed && !clients.running ? ` 지난번 반영은 <a href="${esc(clients.failed)}" target="_blank" rel="noopener">실패했어요</a>.` : ''}</p>
+    <ul>${clients.list.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.short)}</a><span class="tag${c.state === 'wait' ? ' wait' : ''}">${c.state === 'wait' ? '반영 대기' + esc(when(c.since)) : c.state === 'ok' ? '최신' : '확인 못 함'}</span></li>`).join('')}</ul>
+    <a class="btn ink" href="${RUN_URL}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg>거래처 앱 업데이트</a>
+    <small>GitHub 화면에서 <b>Run workflow</b>를 두 번 누르면 모든 거래처에 한 번에 반영돼요.</small>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadClients(); });
+loadClients();
 
 $('#weeks').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; cur = b.dataset.id; history.replaceState(null, '', '#' + cur); render(); scrollTo({ top: 0 }); });
 $('#main').addEventListener('click', async e => {
