@@ -38,6 +38,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 .tabs{margin-left:auto;display:flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
 .tabs a{min-height:36px;padding:0 12px;display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:none;white-space:nowrap}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:420px){.brand b{display:none}.tabs a{padding:0 11px}}
 .tabs a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .weeks{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none;scroll-snap-type:x proximity}
 .weeks::-webkit-scrollbar{display:none}
@@ -135,7 +136,7 @@ main.inner{padding-top:22px;padding-bottom:calc(112px + env(safe-area-inset-bott
 </svg>
 <header class="top" id="top">
   <div class="inner">
-    <div class="brand"><img src="icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="./" aria-current="page">순위 보고</a><a href="blog/">블로그 양식</a></nav></div>
+    <div class="brand"><img src="icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="./" aria-current="page">순위 보고</a><a href="blog/">블로그 양식</a><a href="links/">링크</a></nav></div>
     <nav class="weeks" id="weeks" aria-label="주차 선택"></nav>
   </div>
 </header>
