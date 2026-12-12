@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>발주 · 마케팅 보고</title>
+<meta name="theme-color" content="#06222e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/*
+VOICE: 마케팅 보고 앱의 네 번째 칸. 연우식품에 보낸 발주를 모아 둔 장부.
+SCENE: 밤 11시 마감 뒤 폰으로 내일 발주를 정리. 늘 시키던 품목을 빨리 찾고, 고른 것만 복사해 카톡에 붙여 넣음.
+COLOUR and TYPE: 같은 세계. 얼음빛 #dff1f7, 잉크 #06222e, 핫핑크는 고른 표시와 포커스에만. Pretendard, 숫자는 고정폭.
+LAYOUT: 앱바와 메뉴, 제목과 기간, 품목/날짜별 전환, 검색, 목록. 품목을 고르면 아래에 복사 막대.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3140);--field:light-dark(#fbfdfe,#0a2a37);--line:light-dark(#c3e1eb,#1d4a5c);--soft:light-dark(#43626d,#9fc3d0);--chip:light-dark(#eef8fb,#0f3a4b);--hot:#ff2e7e;--shadow:light-dark(0 6px 20px -8px rgba(6,34,46,.22),0 6px 20px -8px rgba(0,0,0,.6));--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--hot);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,a{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,4vw) calc(120px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;align-items:center;gap:10px;height:44px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.tabs{margin-left:auto;display:flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+.tabs a{min-height:36px;padding:0 12px;display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:none;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:480px){.brand b{display:none}.tabs a{padding:0 10px}}
+@media(max-width:360px){.tabs a{padding:0 7px;font-size:13px}}
+
+h1{margin:22px 0 4px;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
+.sub{margin:0 0 16px;color:var(--soft);font-size:15px}
+.sub b{color:var(--ink);font-weight:700}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:13px;background:var(--chip);border:1px solid var(--line);margin-bottom:10px}
+.seg button{min-height:42px;border:0;border-radius:10px;background:transparent;font-size:15px;font-weight:700;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.search{position:relative;margin-bottom:12px}
+.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.search input{width:100%;min-height:48px;padding:0 14px 0 44px;border-radius:13px;border:1px solid var(--line);background:var(--field);font-size:16px}
+.search input::placeholder{color:color-mix(in srgb,var(--soft) 75%,transparent)}
+
+.list{list-style:none;margin:0;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;transition:background .15s}
+li:first-child>.it{border-top:0}
+.it:hover{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.ck{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ck .ico{width:15px;height:15px;stroke-width:3;color:#fff;opacity:0}
+.it[aria-pressed=true] .ck{background:var(--hot);border-color:var(--hot)}
+.it[aria-pressed=true] .ck .ico{opacity:1}
+.nm{flex:1}
+.nm b{display:block;font-size:17px;font-weight:800;line-height:1.3}
+.nm span{display:block;font-size:13px;color:var(--soft)}
+.qt{flex:none;font-size:15px;font-weight:700;padding:4px 10px;border-radius:9px;background:var(--chip);border:1px solid var(--line)}
+.empty{padding:28px 16px;text-align:center;color:var(--soft)}
+
+.day{margin:0 0 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.day h2{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px;font-size:16px;font-weight:800;border-bottom:1px solid var(--line)}
+.day h2 small{margin-left:auto;font-size:13px;font-weight:600;color:var(--soft)}
+.day ul{list-style:none;margin:0;padding:6px 14px 10px;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.day li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:15px;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.day li span{color:var(--soft);white-space:nowrap}
+.day li mark{background:none;color:var(--hot);font-weight:700}
+@media(max-width:400px){.day ul{grid-template-columns:1fr}}
+
+.bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);width:min(608px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--ink);color:var(--bg);box-shadow:0 14px 34px -10px rgba(6,34,46,.55);z-index:60;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.bar[hidden]{display:flex!important;transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.bar p{flex:1;margin:0;font-size:15px;font-weight:700}
+.bar button{min-height:44px;padding:0 14px;border-radius:12px;border:0;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.bar .clr{background:transparent;color:inherit;opacity:.75}
+.bar .cp{background:var(--hot);color:#fff}
+
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);width:max-content;max-width:min(92vw,480px);text-align:center;z-index:70;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+<div class="wrap">
+  <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="../links/">링크</a><a href="./" aria-current="page">발주</a></nav></div>
+  <h1>발주</h1>
+  <p class="sub" id="sub">불러오는 중…</p>
+  <div class="seg" role="group" aria-label="보기"><button type="button" id="vItems" aria-pressed="true">품목</button><button type="button" id="vDays" aria-pressed="false">날짜별</button></div>
+  <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="품목 찾기 (예: 두부)" autocomplete="off" aria-label="품목 찾기"></label>
+  <ul class="list" id="items"></ul>
+  <div id="days" hidden></div>
+</div>
+<div class="bar" id="bar" hidden><p id="barTxt"></p><button class="clr" type="button" id="clr">비우기</button><button class="cp" type="button" id="cp"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>발주 복사</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = (t, ms = 2400) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
+const WD = ['일','월','화','수','목','금','토'];
+const md = s => { const [y, m, d] = s.split('-').map(Number); return `${m}월 ${d}일`; };
+const mdw = s => { const [y, m, d] = s.split('-').map(Number); return `${m}월 ${d}일 (${WD[new Date(y, m - 1, d).getDay()]})`; };
+const key = s => s.replace(/\s+/g, '');
+let data = null, view = 'items';
+const picked = new Map(); // 이름 → 수량
+
+function render(){
+  const q = key($('#q').value.trim());
+  const match = n => !q || key(n).includes(q);
+  $('#items').hidden = view !== 'items'; $('#days').hidden = view !== 'days';
+  if (view === 'items') {
+    const rows = data.items.filter(i => match(i.name));
+    $('#items').innerHTML = rows.length ? rows.map(i => `<li><button class="it" type="button" data-n="${esc(i.name)}" aria-pressed="${picked.has(i.name)}">
+      <span class="ck"><svg class="ico"><use href="#i-check"/></svg></span>
+      <span class="nm"><b>${esc(i.name)}</b><span>${i.count}번 시킴 · 마지막 ${md(i.last)}</span></span>
+      ${i.usual ? `<span class="qt">${esc(i.usual)}</span>` : ''}</button></li>`).join('')
+      : '<li class="empty">찾는 품목이 없어요.</li>';
+  } else {
+    const days = data.orders.filter(o => o.items.some(i => match(i.name)));
+    $('#days').innerHTML = days.length ? days.map(o => `<section class="day"><h2>${mdw(o.date)}<small>${o.items.length}개 품목</small></h2><ul>${
+      o.items.map(i => { const hit = q && match(i.name); return `<li>${hit ? `<mark>${esc(i.name)}</mark>` : esc(i.name)}<span>${esc(i.qty || '')}${i.note ? ' · ' + esc(i.note) : ''}</span></li>`; }).join('')
+    }</ul></section>`).join('') : '<p class="empty">찾는 품목이 들어간 발주가 없어요.</p>';
+  }
+  bar();
+}
+function bar(){
+  $('#bar').hidden = !picked.size;
+  $('#barTxt').textContent = `${picked.size}개 품목 고름`;
+}
+$('#items').addEventListener('click', e => {
+  const b = e.target.closest('.it'); if (!b) return;
+  const n = b.dataset.n, it = data.items.find(i => i.name === n);
+  picked.has(n) ? picked.delete(n) : picked.set(n, it.usual || '');
+  b.setAttribute('aria-pressed', picked.has(n)); bar();
+});
+$('#clr').addEventListener('click', () => { picked.clear(); render(); });
+$('#cp').addEventListener('click', async () => {
+  const text = [...picked].map(([n, q]) => q ? `${n} ${q}` : n).join('\n');
+  try { await navigator.clipboard.writeText(text); toast('복사했어요. 카톡에 붙여 넣으세요'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); toast(ok ? '복사했어요. 카톡에 붙여 넣으세요' : '복사가 안 돼요. 길게 눌러 직접 복사해 주세요');
+  }
+});
+const setView = v => { view = v; $('#vItems').setAttribute('aria-pressed', v === 'items'); $('#vDays').setAttribute('aria-pressed', v === 'days'); render(); };
+$('#vItems').addEventListener('click', () => setView('items'));
+$('#vDays').addEventListener('click', () => setView('days'));
+$('#q').addEventListener('input', render);
+
+fetch('orders.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  data = d;
+  $('#sub').innerHTML = `연우식품에 보낸 발주 · ${md(d.from)} ~ ${md(d.to)} · 발주 <b>${d.orders.length}번</b>, 품목 <b>${d.items.length}개</b>`;
+  render();
+}).catch(() => { $('#sub').textContent = '발주 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

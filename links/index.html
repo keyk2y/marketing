@@ -33,7 +33,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .tabs{margin-left:auto;display:flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
 .tabs a{min-height:36px;padding:0 12px;display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:none;white-space:nowrap}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
-@media(max-width:420px){.brand b{display:none}.tabs a{padding:0 11px}}
+@media(max-width:480px){.brand b{display:none}.tabs a{padding:0 10px}}
+@media(max-width:360px){.tabs a{padding:0 7px;font-size:13px}}
 
 .headrow{display:flex;align-items:center;gap:10px;margin:22px 0 4px}
 h1{margin:0;flex:1;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
@@ -85,7 +86,7 @@ a.row:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
 </svg>
 <div class="wrap">
-  <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="./" aria-current="page">링크</a></nav></div>
+  <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="./" aria-current="page">링크</a><a href="../orders/">발주</a></nav></div>
   <div class="headrow"><h1>자주 가는 링크</h1><button class="tool" type="button" id="edit" aria-pressed="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg><span>편집</span></button></div>
   <p class="sub" id="sub">누르면 바로 열려요.</p>
   <ul class="list" id="list"></ul>
