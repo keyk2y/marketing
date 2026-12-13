@@ -118,14 +118,14 @@ h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
 </svg>
 <div class="wrap">
   <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="../links/">링크</a><a href="./" aria-current="page">발주</a></nav></div>
-  <div class="headrow"><h1>발주</h1><button class="tool" type="button" id="addBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>발주 추가</button></div>
+  <div class="headrow"><h1>발주</h1></div>
   <p class="sub" id="sub">불러오는 중…</p>
   <div class="seg" role="group" aria-label="보기"><button type="button" id="vItems" aria-pressed="true">품목</button><button type="button" id="vDays" aria-pressed="false">날짜별</button></div>
   <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="품목 찾기 (예: 두부)" autocomplete="off" aria-label="품목 찾기"></label>
   <ul class="list" id="items"></ul>
   <div id="days" hidden></div>
 </div>
-<div class="bar" id="bar" hidden><p id="barTxt"></p><button class="clr" type="button" id="clr">비우기</button><button class="cp" type="button" id="cp"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>발주 복사</button></div>
+<div class="bar" id="bar" hidden><p id="barTxt"></p><button class="clr" type="button" id="clr">비우기</button><button class="cp" type="button" id="cp"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>발주하기</button></div>
 
 <div class="scrim" id="scrim" hidden></div>
 <form class="sheet" id="qtySheet" role="dialog" aria-modal="true" aria-labelledby="qtyH" hidden>
@@ -134,16 +134,6 @@ h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
   <input id="qtyIn" type="text" autocomplete="off" placeholder="예: 2단, 3kg, 4개" aria-label="수량">
   <div class="chips" id="qtyChips"></div>
   <div class="acts"><button class="btn ghost" type="button" id="qtyReset">처음 값으로</button><button class="btn" type="submit">저장</button></div>
-</form>
-<form class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addH" hidden>
-  <h2 id="addH">발주 추가</h2>
-  <label class="lb" for="addDate">날짜</label>
-  <input id="addDate" type="date">
-  <label class="lb" for="addText">품목 <small>(한 줄에 하나씩, 예: 대파 2단)</small></label>
-  <textarea id="addText" rows="8" placeholder="대파 2단&#10;계란 2판&#10;두부 800g 3개"></textarea>
-  <p class="err" id="addErr" hidden></p>
-  <div class="acts"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit">추가</button></div>
-  <p class="hint">추가한 발주는 이 폰(브라우저)에만 저장돼요.</p>
 </form>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -191,13 +181,13 @@ function render(){
     $('#items').innerHTML = rows.length ? rows.map(i => { const v = qtyOf(i); return `<li class="row">
       <button class="it" type="button" data-n="${esc(i.name)}" aria-pressed="${picked.has(i.name)}">
         <span class="ck"><svg class="ico"><use href="#i-check"/></svg></span>
-        <span class="nm"><b>${esc(i.name)}</b><span>${i.count}번 시킴 · 마지막 ${md(i.last)}</span></span>
+        <span class="nm"><b>${esc(i.name)}</b><span>마지막 발주 ${md(i.last)}</span></span>
       </button>
       <button class="qt${qtyOver[i.name] != null ? ' ed' : ''}${v ? '' : ' none'}" type="button" data-q="${esc(i.name)}" aria-label="${esc(i.name)} 수량 ${esc(v || '없음')}, 바꾸기">${esc(v || '수량')}</button></li>`; }).join('')
       : '<li class="empty">찾는 품목이 없어요.</li>';
   } else {
     const days = orders.filter(o => o.items.some(i => match(i.name)));
-    $('#days').innerHTML = days.length ? days.map(o => `<section class="day"><h2>${mdw(o.date)}${o.mine ? '<em>직접 추가</em>' : ''}<small>${o.items.length}개 품목</small>${o.mine ? `<button class="del" type="button" data-del="${esc(o.id)}" aria-label="${mdw(o.date)} 발주 지우기"><svg class="ico"><use href="#i-trash"/></svg></button>` : ''}</h2><ul>${
+    $('#days').innerHTML = days.length ? days.map(o => `<section class="day"><h2>${mdw(o.date)}${o.mine ? '<em>발주하기</em>' : ''}<small>${o.items.length}개 품목</small>${o.mine ? `<button class="del" type="button" data-del="${esc(o.id)}" aria-label="${mdw(o.date)} 발주 지우기"><svg class="ico"><use href="#i-trash"/></svg></button>` : ''}</h2><ul>${
       o.items.map(i => { const hit = q && match(i.name); return `<li>${hit ? `<mark>${esc(i.name)}</mark>` : esc(i.name)}<span>${esc(i.qty || '')}${i.note ? ' · ' + esc(i.note) : ''}</span></li>`; }).join('')
     }</ul></section>`).join('') : '<p class="empty">찾는 품목이 들어간 발주가 없어요.</p>';
   }
@@ -232,26 +222,10 @@ $('#qtySheet').addEventListener('submit', e => {
 });
 $('#qtyReset').addEventListener('click', () => { delete qtyOver[qName]; save(K_QTY, qtyOver); hide(); render(); toast('처음 값으로 돌렸어요'); });
 
-// 발주 추가
-const UNIT = '(?:kg|g|키로|단|판|봉지|봉|통|개|박스|박|줄|알|포대|포|팩|병|캔|묶음|망|근|장|L|리터|ml|EA|box|덩이|모)';
-const qtyRe = new RegExp('^(.*?)\\s*(\\d+(?:\\.\\d+)?\\s*' + UNIT + ')\\s*$', 'i');
-const parseLine = t => { const m = t.match(qtyRe); return m && m[1].trim() ? { name: canon(m[1].trim()), qty: m[2].replace(/\s+/g, '') } : { name: canon(t), qty: '' }; };
-$('#addBtn').addEventListener('click', () => {
-  $('#addDate').value = today(); $('#addText').value = pickedText(); $('#addErr').hidden = true;
-  show('#addSheet', $('#addText'));
-});
-$('#addSheet').addEventListener('submit', e => {
-  e.preventDefault();
-  const date = $('#addDate').value || today();
-  const list = $('#addText').value.split('\n').map(s => s.replace(/^[-•·*\s]+/, '').trim()).filter(Boolean).map(parseLine);
-  if (!list.length) { const er = $('#addErr'); er.textContent = '품목을 한 줄 이상 적어 주세요.'; er.hidden = false; $('#addText').focus(); return; }
-  added.push({ id: Date.now().toString(36), date, items: list });
-  if (!save(K_ADD, added)) { added.pop(); return; }
-  picked.clear(); hide(); rebuild(); setView('days'); toast(`${md(date)} 발주를 추가했어요 (${list.length}개 품목)`);
-});
+// 발주하기: 고른 품목을 복사하고 오늘 발주로 남겨요
 $('#days').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
-  const o = added.find(x => x.id === b.dataset.del); if (!o || !confirm(`${mdw(o.date)}에 추가한 발주를 지울까요?`)) return;
+  const o = added.find(x => x.id === b.dataset.del); if (!o || !confirm(`${mdw(o.date)}에 한 발주를 지울까요?`)) return;
   added = added.filter(x => x !== o); save(K_ADD, added); rebuild(); render(); toast('지웠어요');
 });
 
@@ -262,13 +236,21 @@ $('#items').addEventListener('click', e => {
   b.setAttribute('aria-pressed', picked.has(n)); bar();
 });
 $('#clr').addEventListener('click', () => { picked.clear(); render(); });
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+}
 $('#cp').addEventListener('click', async () => {
-  const text = pickedText();
-  try { await navigator.clipboard.writeText(text); toast('복사했어요. 카톡에 붙여 넣으세요'); }
-  catch (e) {
-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy'); ta.remove(); toast(ok ? '복사했어요. 카톡에 붙여 넣으세요' : '복사가 안 돼요. 길게 눌러 직접 복사해 주세요');
-  }
+  const list = items.filter(i => picked.has(i.name)).map(i => ({ name: i.name, qty: qtyOf(i) || '' }));
+  if (!list.length) return;
+  const ok = await copy(pickedText());
+  // 오늘 이미 발주했으면 같은 날 발주에 합쳐요 (같은 품목은 새 수량으로)
+  const d = today(); let o = added.find(x => x.date === d);
+  if (!o) { o = { id: Date.now().toString(36), date: d, items: [] }; added.push(o); }
+  for (const it of list) { const j = o.items.findIndex(x => key(x.name) === key(it.name)); j < 0 ? o.items.push(it) : (o.items[j] = it); }
+  save(K_ADD, added);
+  picked.clear(); rebuild(); render();
+  toast(ok ? '복사했어요. 카톡에 붙여 넣으세요' : '복사가 안 됐어요. 마지막 발주일은 오늘로 바꿨어요', 3200);
 });
 function setView(v){ view = v; $('#vItems').setAttribute('aria-pressed', v === 'items'); $('#vDays').setAttribute('aria-pressed', v === 'days'); render(); }
 $('#vItems').addEventListener('click', () => setView('items'));
