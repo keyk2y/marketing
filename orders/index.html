@@ -105,6 +105,7 @@ h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
 .acts{display:flex;gap:8px;margin:16px 0 10px}
 .btn{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:800;cursor:pointer}
 .btn.ghost{flex:0 0 auto;padding:0 18px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+#qtyDel{color:light-dark(#d4202b,#ff7d7d)}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);width:max-content;max-width:min(92vw,480px);text-align:center;z-index:70;box-shadow:var(--shadow)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -164,9 +165,9 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retur
 // 같은 품목인데 이름만 다르게 적은 것 (띄어쓰기는 따로 무시해요)
 const ALIAS = { '굵은고추가루': '굵은 고춧가루', '마여네즈': '마요네즈', '마키로니': '마카로니', '파': '대파', '오뚜기매운카레': '오뚜기 매운맛 카레', '참치액': '참치액젓', '흰다리새우': '흰다리새우' };
 const canon = n => ALIAS[key(n)] || n;
-const K_QTY = 'mkt-order-qty', K_ADD = 'mkt-order-added', K_NEW = 'mkt-order-custom';
+const K_QTY = 'mkt-order-qty', K_ADD = 'mkt-order-added', K_NEW = 'mkt-order-custom', K_HIDE = 'mkt-order-hidden';
 let base = null, view = 'items', items = [], orders = [];
-let qtyOver = load(K_QTY, {}), added = load(K_ADD, []), custom = load(K_NEW, []);
+let qtyOver = load(K_QTY, {}), added = load(K_ADD, []), custom = load(K_NEW, []), hidden = load(K_HIDE, []);
 const picked = new Set();
 
 // 품목 목록은 모든 발주(받아 온 것 + 이 폰에서 추가한 것)로 다시 세요
@@ -181,6 +182,7 @@ function rebuild(){
   }
   // 직접 추가한 품목 (아직 한 번도 발주 안 한 것)
   for (const c of custom) { const k = key(c.name); if (!map.has(k)) map.set(k, { name: c.name, count: 0, last: null, qtys: c.qty ? { [c.qty]: 1 } : {}, custom: true, at: c.at || 0 }); else map.get(k).custom = true; }
+  for (const k of hidden) map.delete(k);
   items = [...map.values()].map(e => ({ ...e, usual: Object.entries(e.qtys).sort((a, b) => b[1] - a[1])[0]?.[0] || '' }))
     .sort((a, b) => (a.count === 0) !== (b.count === 0) ? (a.count === 0 ? -1 : 1) : a.count === 0 ? b.at - a.at : b.count - a.count || a.name.localeCompare(b.name, 'ko'));
   $('#sub').innerHTML = `품목 <b>${items.length}개</b>`;
@@ -227,7 +229,6 @@ function openQty(name){
   const past = Object.keys(i.qtys).sort((a, b) => i.qtys[b] - i.qtys[a]);
   $('#qtyChips').innerHTML = past.map(v => `<button type="button" class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   $('#qtyReset').hidden = qtyOver[name] == null;
-  $('#qtyDel').hidden = !(i.custom && i.count === 0);
   show('#qtySheet');
 }
 $('#qtyChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('#qtyIn').value = b.dataset.v; $('#qtyIn').focus(); } });
@@ -238,7 +239,10 @@ $('#qtySheet').addEventListener('submit', e => {
 });
 $('#qtyDel').addEventListener('click', () => {
   if (!confirm(`${qName}을(를) 목록에서 지울까요?`)) return;
-  custom = custom.filter(c => key(c.name) !== key(qName)); save(K_NEW, custom); delete qtyOver[qName]; save(K_QTY, qtyOver); picked.delete(qName);
+  const k = key(qName), i = items.find(x => x.name === qName);
+  custom = custom.filter(c => key(c.name) !== k); save(K_NEW, custom);
+  if (i && i.count > 0 && !hidden.includes(k)) { hidden.push(k); save(K_HIDE, hidden); }
+  delete qtyOver[qName]; save(K_QTY, qtyOver); picked.delete(qName);
   hide(); rebuild(); render(); toast('지웠어요');
 });
 // 품목 추가
@@ -249,6 +253,7 @@ $('#newSheet').addEventListener('submit', e => {
   if (!name) { er.textContent = '품목 이름을 적어 주세요.'; er.hidden = false; $('#newName').focus(); return; }
   const have = items.find(i => key(i.name) === key(name));
   if (have) { er.textContent = `${have.name}은(는) 이미 목록에 있어요.`; er.hidden = false; $('#newName').focus(); return; }
+  hidden = hidden.filter(k => k !== key(name)); save(K_HIDE, hidden);
   custom.push({ name, qty, at: Date.now() }); if (!save(K_NEW, custom)) { custom.pop(); return; }
   picked.add(name); $('#q').value = ''; hide(); rebuild(); setView('items'); window.scrollTo({ top: 0, behavior: 'smooth' });
   toast(`${name}을(를) 추가하고 골라 뒀어요`);
