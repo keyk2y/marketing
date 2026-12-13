@@ -39,6 +39,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .headrow{display:flex;align-items:center;gap:10px;margin:22px 0 4px}
 .tool{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:800;cursor:pointer;transition:transform .2s var(--ease)}
 .tool:active{transform:scale(.97)}
+.headrow .tool{margin-left:auto}
+.nm .new{color:var(--hot);font-weight:700;font-style:normal}
 h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
 .sub{margin:0 0 16px;color:var(--soft);font-size:15px}
 .sub b{color:var(--ink);font-weight:700}
@@ -118,7 +120,7 @@ h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
 </svg>
 <div class="wrap">
   <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="../links/">링크</a><a href="./" aria-current="page">발주</a></nav></div>
-  <div class="headrow"><h1>발주</h1></div>
+  <div class="headrow"><h1>발주</h1><button class="tool" type="button" id="newBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>품목 추가</button></div>
   <p class="sub" id="sub">불러오는 중…</p>
   <div class="seg" role="group" aria-label="보기"><button type="button" id="vItems" aria-pressed="true">품목</button><button type="button" id="vDays" aria-pressed="false">날짜별</button></div>
   <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="품목 찾기 (예: 두부)" autocomplete="off" aria-label="품목 찾기"></label>
@@ -133,7 +135,18 @@ h1{flex:1;margin:0;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:80
   <p class="hint" id="qtyName"></p>
   <input id="qtyIn" type="text" autocomplete="off" placeholder="예: 2단, 3kg, 4개" aria-label="수량">
   <div class="chips" id="qtyChips"></div>
-  <div class="acts"><button class="btn ghost" type="button" id="qtyReset">처음 값으로</button><button class="btn" type="submit">저장</button></div>
+  <div class="acts"><button class="btn ghost" type="button" id="qtyDel">품목 지우기</button><button class="btn ghost" type="button" id="qtyReset">처음 값으로</button><button class="btn" type="submit">저장</button></div>
+</form>
+<form class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="newH" hidden>
+  <h2 id="newH">품목 추가</h2>
+  <p class="hint">목록에 없는 품목을 넣으면 체크해서 발주할 수 있어요.</p>
+  <label class="lb" for="newName">품목 이름</label>
+  <input id="newName" type="text" autocomplete="off" placeholder="예: 미나리">
+  <label class="lb" for="newQty">수량 <small>(비워도 돼요)</small></label>
+  <input id="newQty" type="text" autocomplete="off" placeholder="예: 2단, 1kg, 3개">
+  <p class="err" id="newErr" hidden></p>
+  <div class="acts"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit">추가</button></div>
+  <p class="hint">추가한 품목은 이 폰(브라우저)에만 저장돼요.</p>
 </form>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -151,9 +164,9 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retur
 // 같은 품목인데 이름만 다르게 적은 것 (띄어쓰기는 따로 무시해요)
 const ALIAS = { '굵은고추가루': '굵은 고춧가루', '마여네즈': '마요네즈', '마키로니': '마카로니', '파': '대파', '오뚜기매운카레': '오뚜기 매운맛 카레', '참치액': '참치액젓', '흰다리새우': '흰다리새우' };
 const canon = n => ALIAS[key(n)] || n;
-const K_QTY = 'mkt-order-qty', K_ADD = 'mkt-order-added';
+const K_QTY = 'mkt-order-qty', K_ADD = 'mkt-order-added', K_NEW = 'mkt-order-custom';
 let base = null, view = 'items', items = [], orders = [];
-let qtyOver = load(K_QTY, {}), added = load(K_ADD, []);
+let qtyOver = load(K_QTY, {}), added = load(K_ADD, []), custom = load(K_NEW, []);
 const picked = new Set();
 
 // 품목 목록은 모든 발주(받아 온 것 + 이 폰에서 추가한 것)로 다시 세요
@@ -166,8 +179,10 @@ function rebuild(){
     let e = map.get(k); if (!e) { e = { name, count: 0, last: o.date, qtys: {} }; map.set(k, e); }
     e.count++; if (o.date >= e.last) e.last = o.date; if (it.qty) e.qtys[it.qty] = (e.qtys[it.qty] || 0) + 1;
   }
+  // 직접 추가한 품목 (아직 한 번도 발주 안 한 것)
+  for (const c of custom) { const k = key(c.name); if (!map.has(k)) map.set(k, { name: c.name, count: 0, last: null, qtys: c.qty ? { [c.qty]: 1 } : {}, custom: true, at: c.at || 0 }); else map.get(k).custom = true; }
   items = [...map.values()].map(e => ({ ...e, usual: Object.entries(e.qtys).sort((a, b) => b[1] - a[1])[0]?.[0] || '' }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => (a.count === 0) !== (b.count === 0) ? (a.count === 0 ? -1 : 1) : a.count === 0 ? b.at - a.at : b.count - a.count || a.name.localeCompare(b.name, 'ko'));
   $('#sub').innerHTML = `품목 <b>${items.length}개</b>`;
 }
 const qtyOf = i => qtyOver[i.name] ?? i.usual;
@@ -181,7 +196,7 @@ function render(){
     $('#items').innerHTML = rows.length ? rows.map(i => { const v = qtyOf(i); return `<li class="row">
       <button class="it" type="button" data-n="${esc(i.name)}" aria-pressed="${picked.has(i.name)}">
         <span class="ck"><svg class="ico"><use href="#i-check"/></svg></span>
-        <span class="nm"><b>${esc(i.name)}</b><span>마지막 발주 ${md(i.last)}</span></span>
+        <span class="nm"><b>${esc(i.name)}</b><span>${i.last ? '마지막 발주 ' + md(i.last) : '<em class="new">새로 추가한 품목</em>'}</span></span>
       </button>
       <button class="qt${qtyOver[i.name] != null ? ' ed' : ''}${v ? '' : ' none'}" type="button" data-q="${esc(i.name)}" aria-label="${esc(i.name)} 수량 ${esc(v || '없음')}, 바꾸기">${esc(v || '수량')}</button></li>`; }).join('')
       : '<li class="empty">찾는 품목이 없어요.</li>';
@@ -212,6 +227,7 @@ function openQty(name){
   const past = Object.keys(i.qtys).sort((a, b) => i.qtys[b] - i.qtys[a]);
   $('#qtyChips').innerHTML = past.map(v => `<button type="button" class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   $('#qtyReset').hidden = qtyOver[name] == null;
+  $('#qtyDel').hidden = !(i.custom && i.count === 0);
   show('#qtySheet');
 }
 $('#qtyChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('#qtyIn').value = b.dataset.v; $('#qtyIn').focus(); } });
@@ -219,6 +235,23 @@ $('#qtySheet').addEventListener('submit', e => {
   e.preventDefault(); const v = $('#qtyIn').value.trim(); const i = items.find(x => x.name === qName);
   if (v === (i.usual || '')) delete qtyOver[qName]; else qtyOver[qName] = v;
   save(K_QTY, qtyOver); hide(); render(); toast(v ? `${qName} ${v}(으)로 바꿨어요` : `${qName} 수량을 비웠어요`);
+});
+$('#qtyDel').addEventListener('click', () => {
+  if (!confirm(`${qName}을(를) 목록에서 지울까요?`)) return;
+  custom = custom.filter(c => key(c.name) !== key(qName)); save(K_NEW, custom); delete qtyOver[qName]; save(K_QTY, qtyOver); picked.delete(qName);
+  hide(); rebuild(); render(); toast('지웠어요');
+});
+// 품목 추가
+$('#newBtn').addEventListener('click', () => { $('#newName').value = $('#q').value.trim(); $('#newQty').value = ''; $('#newErr').hidden = true; show('#newSheet', $('#newName')); });
+$('#newSheet').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = canon($('#newName').value.trim().replace(/\s+/g, ' ')), qty = $('#newQty').value.trim(), er = $('#newErr');
+  if (!name) { er.textContent = '품목 이름을 적어 주세요.'; er.hidden = false; $('#newName').focus(); return; }
+  const have = items.find(i => key(i.name) === key(name));
+  if (have) { er.textContent = `${have.name}은(는) 이미 목록에 있어요.`; er.hidden = false; $('#newName').focus(); return; }
+  custom.push({ name, qty, at: Date.now() }); if (!save(K_NEW, custom)) { custom.pop(); return; }
+  picked.add(name); $('#q').value = ''; hide(); rebuild(); setView('items'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast(`${name}을(를) 추가하고 골라 뒀어요`);
 });
 $('#qtyReset').addEventListener('click', () => { delete qtyOver[qName]; save(K_QTY, qtyOver); hide(); render(); toast('처음 값으로 돌렸어요'); });
 
