@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>예약 · 마케팅 보고</title>
+<meta name="theme-color" content="#06222e">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 갈마동김한돈 네이버 예약. 오늘 → 4주 달력 → 날짜별 목록 순서로 한눈에. 내용은 잠겨 있고 열쇠가 있는 기기에서만 풀려요. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3140);--field:light-dark(#fbfdfe,#0a2a37);--line:light-dark(#c3e1eb,#1d4a5c);--soft:light-dark(#43626d,#9fc3d0);--chip:light-dark(#eef8fb,#0f3a4b);--hot:#ff2e7e;--bad:light-dark(#d4202b,#ff7d7d);--shadow:light-dark(0 6px 20px -8px rgba(6,34,46,.22),0 6px 20px -8px rgba(0,0,0,.6));--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--hot);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,a{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,4vw) calc(48px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;align-items:center;gap:10px;height:44px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.tabs{margin-left:auto;display:flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+.tabs a{min-height:36px;padding:0 12px;display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:none;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:480px){.brand b{display:none}.tabs a{padding:0 7px;font-size:13.5px}}
+@media(max-width:360px){.tabs a{padding:0 5px;font-size:12.5px}}
+
+.headrow{display:flex;align-items:center;gap:10px;margin:22px 0 4px}
+h1{margin:0;flex:1;font-size:clamp(28px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
+.sub{margin:0 0 18px;color:var(--soft);font-size:15px}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.tool:hover{background:var(--chip)}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.note{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--bad);color:var(--bad);font-size:15px;font-weight:600}
+.today{padding:18px;border-radius:18px;background:var(--ink);color:var(--bg)}
+.today p{margin:0;font-size:15px;font-weight:700}
+.today strong{display:block;margin-top:2px;font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.today span{display:block;margin-top:4px;font-size:15px}
+.cal{margin:14px 0 8px;padding:12px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal i{font-style:normal;font-size:13px;font-weight:700;color:var(--soft);padding-bottom:2px}
+.cal button,.cal div{min-height:54px;padding:5px 0;border:0;border-radius:11px;background:transparent;font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cal div{color:var(--soft)}
+.cal .past{opacity:.5}
+.cal button{background:var(--chip);font-weight:800;cursor:pointer}
+.cal small{font-size:12px;font-weight:700;white-space:nowrap}
+.cal .now{box-shadow:inset 0 0 0 2px var(--hot)}
+.day{scroll-margin-top:12px}
+.day h2{display:flex;align-items:baseline;gap:8px;margin:22px 2px 8px;font-size:18px;font-weight:800}
+.day h2 small{margin-left:auto;font-size:14px;font-weight:600;color:var(--soft)}
+.day ul{list-style:none;margin:0;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.day li{display:grid;grid-template-columns:86px 1fr auto;gap:2px 10px;align-items:baseline;padding:13px 14px}
+.day li+li{border-top:1px solid var(--line)}
+.day time{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.day .n{font-size:17px;font-weight:800;white-space:nowrap}
+.day .s{grid-column:2/-1;font-size:14px;color:var(--soft)}
+.day .m{grid-column:2/-1;margin-top:4px;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}
+.day em{font-style:normal;font-weight:700;color:var(--ink)}
+.day .off time,.day .off b,.day .off .n{text-decoration:line-through;color:var(--soft);font-weight:600}
+.day .off em{color:var(--bad)}
+.empty{padding:32px 18px;border-radius:16px;border:1px dashed var(--line);text-align:center;color:var(--soft)}
+.lock{padding:20px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.lock h2{margin:0 0 6px;font-size:19px;font-weight:800}
+.lock p{margin:0 0 14px;font-size:15px;color:var(--soft)}
+.lock label{display:block;margin-bottom:6px;font-size:14px;font-weight:700}
+.lock input{display:block;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:16px}
+.lock .err{margin:8px 0 0;color:var(--bad);font-weight:600}
+.lock button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="../icon-192.png" alt=""><b>마케팅 보고</b><nav class="tabs" aria-label="기능"><a href="../">순위 보고</a><a href="../blog/">블로그 양식</a><a href="../links/">링크</a><a href="../orders/">발주</a><a href="./" aria-current="page">예약</a></nav></div>
+  <div class="headrow"><h1>예약</h1></div>
+  <p class="sub" id="sub">불러오는 중…</p>
+  <p class="note" id="note" role="status" hidden></p>
+  <form class="lock" id="lock" hidden>
+    <h2>열쇠를 한 번만 넣어 주세요</h2>
+    <p>손님 정보라서 열쇠가 있는 기기에서만 보여요. PC 문서 폴더 안 galma-reservations 폴더의 key.txt에 있어요.</p>
+    <label for="key">열쇠</label>
+    <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="err" id="err" hidden></p>
+    <button type="submit">예약 보기</button>
+  </form>
+  <main id="main" hidden><section class="today" id="today"></section><div class="cal" id="cal"></div><div id="days"></div></main>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K = 'mkt-booking-key', WD = ['일','월','화','수','목','금','토'];
+const ST = { RC02: '확정 대기', RC03: '확정', RC04: '취소', RC05: '방문 안 함', RC08: '이용 완료' };
+const live = b => b.status !== 'RC04' && b.status !== 'RC05';
+const kst = t => new Date(new Date(t).getTime() + 9 * 36e5);
+const dayOf = d => d.toISOString().slice(0, 10);
+const label = s => { const d = new Date(s + 'T00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`; };
+const clock = t => { const d = kst(t), h = d.getUTCHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const when = t => `${kst(t).getUTCMonth() + 1}월 ${kst(t).getUTCDate()}일 ${clock(t)}`;
+const sum = l => l.reduce((n, b) => n + b.count, 0);
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pick = s => (s.match(/[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/) || [''])[0];
+const get = () => { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
+let data = null;
+
+async function open(key){
+  const k = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(data.iv) }, k, bytes(data.body))));
+}
+function ask(msg){ $('#main').hidden = true; $('#lock').hidden = false; $('#sub').textContent = '갈마동김한돈 네이버 예약'; $('#err').hidden = !msg; $('#err').textContent = msg || ''; }
+function note(){
+  const old = Date.now() - new Date(data.updatedAt) > 26 * 36e5;
+  const t = data.fail === 'login' ? '네이버 로그인이 풀려서 새로 못 불러왔어요. PC 이고라이트에서 스마트플레이스에 다시 로그인해 주세요.'
+    : data.fail ? `${when(data.failAt)}에 새로 불러오지 못했어요. 아래는 그 전에 불러온 예약이에요.`
+    : old ? '하루 넘게 새로 불러오지 못했어요. PC가 켜져 있는지 확인해 주세요.' : '';
+  $('#note').hidden = !t; $('#note').textContent = t;
+}
+function draw(list){
+  const now = dayOf(kst(Date.now())), by = {};
+  for (const b of list.filter(b => b.date >= now).sort((a, b) => (a.at || a.date).localeCompare(b.at || b.date))) (by[b.date] ||= []).push(b);
+  const t = (by[now] || []).filter(live), next = Object.keys(by).sort().find(d => d > now && by[d].some(live));
+  $('#today').innerHTML = `<p>오늘 ${label(now)}</p><strong>${t.length ? `${t.length}팀 · ${sum(t)}명` : '예약 없음'}</strong>` + (next ? `<span>다음 예약 ${label(next)} ${by[next].filter(live).length}팀 · ${sum(by[next].filter(live))}명</span>` : '');
+  const first = new Date(now + 'T00:00Z'); first.setUTCDate(first.getUTCDate() - first.getUTCDay());
+  let h = WD.map(w => `<i>${w}</i>`).join('');
+  for (let i = 0; i < 28; i++) {
+    const d = new Date(first); d.setUTCDate(d.getUTCDate() + i);
+    const s = dayOf(d), l = (by[s] || []).filter(live), n = d.getUTCDate() === 1 ? `${d.getUTCMonth() + 1}/1` : d.getUTCDate(), c = s === now ? 'now' : s < now ? 'past' : '';
+    h += l.length ? `<button type="button" class="${c}" data-d="${s}" aria-label="${label(s)} ${l.length}팀 ${sum(l)}명">${n}<small>${sum(l)}명</small></button>` : `<div class="${c}">${n}</div>`;
+  }
+  $('#cal').innerHTML = h;
+  $('#days').innerHTML = Object.keys(by).sort().map(d => { const l = by[d].filter(live); return `<section class="day" id="d${d}"><h2>${label(d)}${d === now ? ' 오늘' : ''}<small>${l.length}팀 · ${sum(l)}명</small></h2><ul>${by[d].map(b => `<li class="${live(b) ? '' : 'off'}"><time>${b.at ? clock(b.at) : '시간 없음'}</time><b>${esc(b.name)}</b><span class="n">${b.count}명</span><span class="s">${b.status === 'RC03' ? '' : `<em>${ST[b.status] || '상태 확인 필요'}</em> · `}${esc(b.item)}${b.tel ? ` · 끝번호 ${esc(b.tel)}` : ''}</span>${b.memo ? `<span class="m">${esc(b.memo)}</span>` : ''}</li>`).join('')}</ul></section>`; }).join('') || '<p class="empty">앞으로 잡힌 예약이 없어요.</p>';
+}
+async function show(key, typed){
+  try {
+    const d = await open(key);
+    try { localStorage.setItem(K, key); } catch (e) {}
+    $('#lock').hidden = true; $('#main').hidden = false; $('#sub').textContent = `갈마동김한돈 · ${when(d.updatedAt)} 기준`; note(); draw(d.list);
+  } catch (e) { ask(typed ? '열쇠가 맞지 않아요. 파일에 있는 열쇠를 다시 복사해 주세요.' : ''); }
+}
+$('#lock').addEventListener('submit', e => { e.preventDefault(); const k = pick($('#key').value); k ? show(k, true) : ask('열쇠를 끝까지 복사해서 붙여 넣어 주세요.'); });
+$('#cal').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) document.getElementById('d' + b.dataset.d).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+async function load(){
+  try { const r = await fetch('data.json', { cache: 'no-cache' }); if (!r.ok) throw 0; data = await r.json(); if (!data.body) throw 0; }
+  catch (e) { if (!data) $('#sub').textContent = '예약을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; return; }
+  const k = get(); k ? show(k) : $('#lock').hidden && ask();
+}
+load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
